@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
     private static final String PREFS_NAME = "streamx_prefs";
     private static final int REQ_AUDIO_PERM = 2004;
     private static final int REQ_NOTIF_PERM = 2005;
+    private static final int REQ_PICK_AUDIO = 4004;
     private static final int REQ_PICK_M3U = 4002;
     private static final int REQ_PICK_VIDEO = 4003;
     private static final int REQ_STORAGE_PERM = 4001;
@@ -577,6 +578,13 @@ public class MainActivity extends Activity {
                 name = "Local Video";
             }
             launchPlayer(uri.toString(), name, "Local File", "video/*", "local",
+                    "", "", "", false, 0L, "me", getSavedServerUrl(), "");
+        } else if (requestCode == REQ_PICK_AUDIO) {
+            String name = queryDisplayName(uri);
+            if (name == null || name.isEmpty()) {
+                name = "Local Audio";
+            }
+            launchPlayer(uri.toString(), name, "Local Audio", "audio/*", "local_audio",
                     "", "", "", false, 0L, "me", getSavedServerUrl(), "");
         }
     }
@@ -1293,6 +1301,26 @@ public class MainActivity extends Activity {
                         startActivityForResult(intent, REQ_PICK_VIDEO);
                     } catch (Throwable ignored) {
                         Toast.makeText(MainActivity.this, "Cannot open file picker", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void pickLocalAudioFile() {
+            if (!isTrustedHubContext()) {
+                return;
+            }
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        intent.addCategory(Intent.CATEGORY_OPENABLE);
+                        intent.setType("audio/*");
+                        startActivityForResult(intent, REQ_PICK_AUDIO);
+                    } catch (Throwable ignored) {
+                        Toast.makeText(MainActivity.this, "Cannot open audio picker", Toast.LENGTH_SHORT).show();
                     }
                 }
             });

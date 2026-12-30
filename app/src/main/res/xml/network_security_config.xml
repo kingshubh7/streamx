@@ -16,6 +16,20 @@
         <domain includeSubdomains="true">sonyliv.com</domain>
         <domain includeSubdomains="true">youtube.com</domain>
         <domain includeSubdomains="true">spotify.com</domain>
+        <domain includeSubdomains="true">jiosaavn.com</domain>
+        <domain includeSubdomains="true">gaana.com</domain>
+        <domain includeSubdomains="true">music.apple.com</domain>
+        <domain includeSubdomains="true">music.amazon.in</domain>
+        <domain includeSubdomains="true">soundcloud.com</domain>
+        <domain includeSubdomains="true">deezer.com</domain>
+        <domain includeSubdomains="true">tidal.com</domain>
+        <domain includeSubdomains="true">bandcamp.com</domain>
+        <domain includeSubdomains="true">audiomack.com</domain>
+        <domain includeSubdomains="true">mixcloud.com</domain>
+        <domain includeSubdomains="true">pocketcasts.com</domain>
+        <domain includeSubdomains="true">tunein.com</domain>
+        <domain includeSubdomains="true">radio.garden</domain>
+        <domain includeSubdomains="true">qobuz.com</domain>
         <domain includeSubdomains="true">archive.org</domain>
     </domain-config>
 </network-security-config>

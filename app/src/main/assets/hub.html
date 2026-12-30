@@ -656,10 +656,11 @@
       border: none;
       background: none;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.3px;
       font-weight: 700;
-      padding: 8px 6px;
+      padding: 8px 4px;
       border-radius: 9px;
+      white-space: nowrap;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
     }
@@ -1281,44 +1282,78 @@
     </div>
   </section>
 
-  <!-- ============ VIEW: LOCAL VIDEOS ============ -->
+  <!-- ============ VIEW: LOCAL (VIDEOS + MUSIC) ============ -->
   <section id="view-local" class="view">
-    <div id="local-perm-box" class="panel" style="display:none;text-align:center;">
-      <div class="sec-title" style="margin-bottom:6px;">Storage Access Needed</div>
-      <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">Phone ki local videos, folders aur thumbnails load karne ke liye video permission allow karein.</p>
-      <div class="btn-row">
-        <button class="btn" onclick="requestLocalPerm()">Allow Videos Access</button>
-        <button class="btn sec" onclick="pickSingleLocalVideo()">Pick File</button>
+    <div class="seg" style="margin-top:2px;">
+      <button id="loc-tab-videos" class="active" onclick="setLocalMode('videos')">🎬 Videos</button>
+      <button id="loc-tab-music" onclick="setLocalMode('music')">♫ Music</button>
+    </div>
+
+    <!-- Local Videos Pane -->
+    <div id="loc-pane-videos">
+      <div id="local-perm-box" class="panel" style="display:none;text-align:center;">
+        <div class="sec-title" style="margin-bottom:6px;">Storage Access Needed</div>
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">Phone ki local videos, folders aur thumbnails load karne ke liye video permission allow karein.</p>
+        <div class="btn-row">
+          <button class="btn" onclick="requestLocalPerm()">Allow Videos Access</button>
+          <button class="btn sec" onclick="pickSingleLocalVideo()">Pick File</button>
+        </div>
+      </div>
+
+      <div id="local-workspace">
+        <div class="search-row">
+          <input id="local-search" type="search" placeholder="Search phone videos..." oninput="renderLocalVideos()" />
+          <select id="local-sort" onchange="renderLocalVideos()">
+            <option value="date">Newest</option>
+            <option value="name">Name</option>
+            <option value="size">Largest</option>
+            <option value="duration">Longest</option>
+          </select>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:9px;">
+          <div class="chips" id="local-folders" style="flex:1;margin-bottom:0;padding-bottom:2px;"></div>
+          <button class="icon-btn" id="local-view-toggle" onclick="toggleLocalViewMode()" title="Switch Grid/List">☰</button>
+          <button class="btn sec sm" onclick="pickSingleLocalVideo()">File</button>
+          <button class="btn sec sm" onclick="scanLocal()">↻</button>
+        </div>
+
+        <div id="local-queue-bar" class="queue-bar" style="display:none;">
+          <span class="queue-bar-info"><strong id="local-count">0</strong> videos • Next/Prev &amp; Auto-Next</span>
+          <button class="btn sm" onclick="playLocalVideo(0)">▶ Play All</button>
+        </div>
+
+        <div id="local-grid" class="vgrid"></div>
+        <div id="local-empty" class="empty" style="display:none;margin-top:8px;">
+          <strong>No Videos Found</strong>
+          Phone me videos nahi mili ya filter match nahi hua.
+        </div>
       </div>
     </div>
 
-    <div id="local-workspace">
-      <div class="search-row">
-        <input id="local-search" type="search" placeholder="Search phone videos..." oninput="renderLocalVideos()" />
-        <select id="local-sort" onchange="renderLocalVideos()">
-          <option value="date">Newest</option>
-          <option value="name">Name</option>
-          <option value="size">Largest</option>
-          <option value="duration">Longest</option>
-        </select>
+    <!-- Local Music Pane -->
+    <div id="loc-pane-music" style="display:none;">
+      <div id="audio-perm-box" class="panel" style="display:none;text-align:center;padding:22px 16px;">
+        <div style="font-size:28px;margin-bottom:8px;">🎵</div>
+        <div style="font-size:14.5px;font-weight:800;margin-bottom:6px;">Audio Permission Chahiye</div>
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;">Phone ke MP3/M4A/FLAC songs scan karke StreamX player mein chalane ke liye permission allow karein.</p>
+        <div class="btn-row">
+          <button class="btn" onclick="reqAudioPerm()">Allow Audio Access</button>
+          <button class="btn sec" onclick="pickSingleLocalAudio()">Pick File</button>
+        </div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:7px;margin-bottom:9px;">
-        <div class="chips" id="local-folders" style="flex:1;margin-bottom:0;padding-bottom:2px;"></div>
-        <button class="icon-btn" id="local-view-toggle" onclick="toggleLocalViewMode()" title="Switch Grid/List">☰</button>
-        <button class="btn sec sm" onclick="pickSingleLocalVideo()">File</button>
-        <button class="btn sec sm" onclick="scanLocal()">↻</button>
-      </div>
-
-      <div id="local-queue-bar" class="queue-bar" style="display:none;">
-        <span class="queue-bar-info"><strong id="local-count">0</strong> videos • Next/Prev &amp; Auto-Next</span>
-        <button class="btn sm" onclick="playLocalVideo(0)">▶ Play All</button>
-      </div>
-
-      <div id="local-grid" class="vgrid"></div>
-      <div id="local-empty" class="empty" style="display:none;margin-top:8px;">
-        <strong>No Videos Found</strong>
-        Phone me videos nahi mili ya filter match nahi hua.
+      <div id="audio-workspace">
+        <div class="search-row" style="align-items:center;">
+          <input id="audio-search" type="search" placeholder="Search songs, artists, folders..." oninput="renderLocalAudio()" />
+          <button class="btn sec sm" style="flex:0 0 auto;" onclick="pickSingleLocalAudio()">File</button>
+          <button class="btn sec sm" style="flex:0 0 auto;" onclick="scanAudio()">↻</button>
+        </div>
+        <div id="audio-queue-bar" class="queue-bar" style="display:none;">
+          <span class="queue-bar-info"><strong id="audio-count">0</strong> songs ready</span>
+          <button class="btn sm" onclick="playAllAudio()">▶ Play All</button>
+        </div>
+        <div id="audio-list"></div>
       </div>
     </div>
   </section>
@@ -1361,26 +1396,43 @@
     </div>
   </section>
 
-  <!-- ============ VIEW: DISCOVER (OTT HUB + ARCHIVE MOVIES + JELLYFIN) ============ -->
+  <!-- ============ VIEW: DISCOVER (VIDEO OTT + MUSIC STREAMING + ARCHIVE + JELLYFIN) ============ -->
   <section id="view-discover" class="view">
     <div class="seg" style="margin-top:2px;">
-      <button id="disc-tab-ott" class="active" onclick="setDiscoverMode('ott')">📺 OTT Hub</button>
+      <button id="disc-tab-ott" class="active" onclick="setDiscoverMode('ott')">📺 Video</button>
+      <button id="disc-tab-music" onclick="setDiscoverMode('music')">♫ Music</button>
       <button id="disc-tab-archive" onclick="setDiscoverMode('archive')">🎬 Archive</button>
       <button id="disc-tab-jellyfin" onclick="setDiscoverMode('jellyfin')">🍿 Jellyfin</button>
     </div>
 
-    <!-- Sub-pane 1: In-App OTT Hub -->
+    <!-- Sub-pane 1: Video OTT Streaming Platforms -->
     <div id="disc-pane-ott">
       <div class="panel" style="font-size:11.3px;color:var(--muted);line-height:1.45;padding:9px 12px;margin-bottom:10px;">
-        Card par tap karne se <b>StreamX ke andar hi (In-App WebView)</b> khulega. Agar kisi DRM platform par video block ho to uske <b>App ↗</b> button se direct official app khol sakte hain.
+        Card par tap karne se <b>StreamX ke andar hi (In-App WebView)</b> khulega. Agar kisi DRM platform par video block ho to uske <b>↗</b> button se official app khol sakte hain.
       </div>
       <div class="ott-grid" id="ott-grid"></div>
 
       <div class="panel" style="margin-top:12px;">
-        <div class="sec-title" style="margin-bottom:6px;font-size:12.5px;">Open Any Streaming Site In-App</div>
+        <div class="sec-title" style="margin-bottom:6px;font-size:12.5px;">Open Any Video Site In-App</div>
         <div style="display:flex;gap:8px;align-items:center;">
           <input id="ott-custom-url" type="url" placeholder="https://..." style="flex:1;margin:0;" />
           <button class="btn sm" style="flex:0 0 auto;" onclick="openCustomOttSite()">Open</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sub-pane 2: Music & Radio Streaming Platforms -->
+    <div id="disc-pane-music" style="display:none;">
+      <div class="panel" style="font-size:11.3px;color:var(--muted);line-height:1.45;padding:9px 12px;margin-bottom:10px;">
+        Sabhi music, radio &amp; podcast platforms <b>StreamX ke andar hi</b> khulte hain (<b>🎧 Background Audio</b> aur <b>PC/Mob</b> toggle ke saath). Official app ke liye <b>↗</b> dabayein.
+      </div>
+      <div class="ott-grid" id="music-plat-grid"></div>
+
+      <div class="panel" style="margin-top:12px;">
+        <div class="sec-title" style="margin-bottom:6px;font-size:12.5px;">Open Any Music / Radio Site In-App</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="music-custom-url" type="url" placeholder="https://..." style="flex:1;margin:0;" />
+          <button class="btn sm" style="flex:0 0 auto;" onclick="openCustomMusicSite()">Open</button>
         </div>
       </div>
     </div>
@@ -1439,53 +1491,7 @@
     </div>
   </section>
 
-  <!-- ============ VIEW: MUSIC ============ -->
-  <section id="view-music" class="view">
-    <div class="sec-head" style="margin-top:2px;">
-      <div class="sec-title">In-App Streaming</div>
-      <span style="font-size:11px;color:var(--muted);font-weight:700;">Opens inside StreamX</span>
-    </div>
-    <div class="music-service-grid">
-      <button class="music-svc-card ytm" onclick="openInAppMusic('https://music.youtube.com', 'YouTube Music')">
-        <span style="font-size:22px;">▶</span>
-        <span class="music-svc-title">YouTube Music</span>
-        <span class="music-svc-sub">Login &amp; play inside app</span>
-      </button>
-      <button class="music-svc-card sp" onclick="openInAppMusic('https://open.spotify.com', 'Spotify')">
-        <span style="font-size:22px;">♫</span>
-        <span class="music-svc-title">Spotify Web</span>
-        <span class="music-svc-sub">Login &amp; play inside app</span>
-      </button>
-    </div>
-    <div class="panel" style="font-size:11.5px;color:var(--muted);line-height:1.45;padding:10px 12px;margin-bottom:14px;">
-      YouTube Music aur Spotify dono <b>StreamX ke andar hi</b> khulte hain (alag browser/app nahi). Top-right <b>PC/Mob</b> button se Desktop view toggle kar sakte hain.
-    </div>
-
-    <div class="sec-head">
-      <div class="sec-title">Local Phone Music</div>
-      <button class="sec-action" onclick="scanAudio()">↻ Rescan</button>
-    </div>
-
-    <div id="audio-perm-box" class="panel" style="display:none;text-align:center;padding:22px 16px;">
-      <div style="font-size:28px;margin-bottom:8px;">🎵</div>
-      <div style="font-size:14.5px;font-weight:800;margin-bottom:6px;">Audio Permission Chahiye</div>
-      <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;">Phone ke MP3/M4A/FLAC songs scan karke StreamX player mein chalane ke liye permission allow karein.</p>
-      <button class="btn" onclick="reqAudioPerm()">Allow Audio Access</button>
-    </div>
-
-    <div id="audio-workspace">
-      <div class="search-row">
-        <input id="audio-search" type="search" placeholder="Search songs, artists, folders..." oninput="renderLocalAudio()" />
-      </div>
-      <div id="audio-queue-bar" class="queue-bar" style="display:none;">
-        <span class="queue-bar-info"><strong id="audio-count">0</strong> songs ready</span>
-        <button class="btn sm" onclick="playAllAudio()">▶ Play All</button>
-      </div>
-      <div id="audio-list"></div>
-    </div>
-  </section>
-
-  <!-- ============ WHATSAPP / TELEGRAM STYLE BOTTOM NAV ============ -->
+  <!-- ============ WHATSAPP / TELEGRAM STYLE BOTTOM NAV (5 TABS) ============ -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
       <span class="nav-ico-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
@@ -1501,11 +1507,7 @@
     </button>
     <button class="nav-btn" id="nav-local" onclick="switchTab('local')">
       <span class="nav-ico-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
-      Videos
-    </button>
-    <button class="nav-btn" id="nav-music" onclick="switchTab('music')">
-      <span class="nav-ico-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
-      Music
+      Local
     </button>
     <button class="nav-btn" id="nav-telegram" onclick="switchTab('telegram')">
       <span class="nav-ico-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
@@ -1632,6 +1634,7 @@
       seriesName: '',
 
       // Local state
+      localMode: 'videos',
       localVideos: [],
       localFolders: [],
       localFolder: '__ALL__',
@@ -1645,6 +1648,7 @@
       // Discover state
       discMode: 'ott',
       ottRendered: false,
+      musicPlatRendered: false,
 
       archCat: 'classics',
       archItems: [],
@@ -1662,7 +1666,7 @@
       jfTimer: null,
       jfReqSeq: 0,
       jfSeriesName: '',
-      appVersion: '1.7'
+      appVersion: '1.8'
     };
 
     function esc(s) {
@@ -1732,6 +1736,10 @@
 
     // ============ Navigation ============
     function switchTab(tab) {
+      if (tab === 'music') {
+        tab = 'local';
+        state.localMode = 'music';
+      }
       state.tab = tab;
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1744,12 +1752,7 @@
       if (tab === 'links') renderStreamsList();
       if (tab === 'iptv') renderIptvSources();
       if (tab === 'local') {
-        if (!state.localLoaded) scanLocal();
-        else renderLocalVideos();
-      }
-      if (tab === 'music') {
-        if (!state.localAudioLoaded) scanAudio();
-        else renderLocalAudio();
+        setLocalMode(state.localMode || 'videos');
       }
       if (tab === 'discover') {
         initDiscoverTab();
@@ -1757,6 +1760,31 @@
       if (tab === 'telegram') {
         document.getElementById('tg-server-url').value = state.serverUrl;
         checkTgStatus();
+      }
+    }
+
+    function setLocalMode(mode) {
+      state.localMode = mode === 'music' ? 'music' : 'videos';
+      const vb = document.getElementById('loc-tab-videos');
+      const mb = document.getElementById('loc-tab-music');
+      const vp = document.getElementById('loc-pane-videos');
+      const mp = document.getElementById('loc-pane-music');
+      if (vb) vb.classList.toggle('active', state.localMode === 'videos');
+      if (mb) mb.classList.toggle('active', state.localMode === 'music');
+      if (vp) vp.style.display = state.localMode === 'videos' ? 'block' : 'none';
+      if (mp) mp.style.display = state.localMode === 'music' ? 'block' : 'none';
+      if (state.localMode === 'videos') {
+        if (!state.localLoaded) scanLocal();
+        else renderLocalVideos();
+      } else {
+        if (!state.localAudioLoaded) scanAudio();
+        else renderLocalAudio();
+      }
+    }
+
+    function pickSingleLocalAudio() {
+      if (hasBridge() && window.AndroidBridge.pickLocalAudioFile) {
+        window.AndroidBridge.pickLocalAudioFile();
       }
     }
 
@@ -1776,7 +1804,15 @@
 
     window.__onHubResume = function () {
       refreshSnapshot(true);
-      if (state.tab === 'local' && state.hasStoragePerm) scanLocal();
+      if (state.tab === 'local') {
+        if (state.localMode === 'music') {
+          if (hasBridge() && window.AndroidBridge.hasAudioPermission && window.AndroidBridge.hasAudioPermission()) {
+            scanAudio();
+          }
+        } else if (state.hasStoragePerm) {
+          scanLocal();
+        }
+      }
     };
 
     // ============ Snapshot ============
@@ -2726,11 +2762,36 @@
       { name: 'Discovery+', abbr: 'D+', logo: 'ott/discoveryplus.svg', url: 'https://www.discoveryplus.in/', pkg: 'com.discovery.discoveryplus.mobile', grad: 'linear-gradient(135deg,#6366f1,#312e81)', tint: 'rgba(99,102,241,0.16)', border: 'rgba(99,102,241,0.36)', sub: 'Documentaries' }
     ];
 
+    const MUSIC_PLATFORMS = [
+      { name: 'YouTube Music', abbr: 'YM', url: 'https://music.youtube.com/', pkg: 'com.google.android.apps.youtube.music', grad: 'linear-gradient(135deg,#ff0033,#7f1d1d)', tint: 'rgba(255,0,51,0.16)', border: 'rgba(255,0,51,0.38)' },
+      { name: 'Spotify', abbr: 'SP', url: 'https://open.spotify.com/', pkg: 'com.spotify.music', grad: 'linear-gradient(135deg,#1db954,#065f46)', tint: 'rgba(29,185,84,0.16)', border: 'rgba(29,185,84,0.38)' },
+      { name: 'JioSaavn', abbr: 'JS', url: 'https://www.jiosaavn.com/', pkg: 'com.jio.media.jiobeats', grad: 'linear-gradient(135deg,#2bc5b4,#0f766e)', tint: 'rgba(43,197,180,0.15)', border: 'rgba(43,197,180,0.36)' },
+      { name: 'Gaana', abbr: 'GA', url: 'https://gaana.com/', pkg: 'com.gaana', grad: 'linear-gradient(135deg,#e72c30,#991b1b)', tint: 'rgba(231,44,48,0.15)', border: 'rgba(231,44,48,0.36)' },
+      { name: 'Apple Music', abbr: 'AM', url: 'https://music.apple.com/', pkg: 'com.apple.android.music', grad: 'linear-gradient(135deg,#fc3c44,#be123c)', tint: 'rgba(252,60,68,0.16)', border: 'rgba(252,60,68,0.38)' },
+      { name: 'Amazon Music', abbr: 'AZ', url: 'https://music.amazon.in/', pkg: 'com.amazon.mp3', grad: 'linear-gradient(135deg,#00a8e1,#1e3a8a)', tint: 'rgba(0,168,225,0.15)', border: 'rgba(0,168,225,0.36)' },
+      { name: 'SoundCloud', abbr: 'SC', url: 'https://soundcloud.com/', pkg: 'com.soundcloud.android', grad: 'linear-gradient(135deg,#ff5500,#b45309)', tint: 'rgba(255,85,0,0.15)', border: 'rgba(255,85,0,0.36)' },
+      { name: 'Hungama', abbr: 'HM', url: 'https://www.hungama.com/music/', pkg: 'com.hungama.myplay.activity', grad: 'linear-gradient(135deg,#a855f7,#4c1d95)', tint: 'rgba(168,85,247,0.16)', border: 'rgba(168,85,247,0.36)' },
+      { name: 'Deezer', abbr: 'DZ', url: 'https://www.deezer.com/', pkg: 'deezer.android.app', grad: 'linear-gradient(135deg,#a238ff,#6d28d9)', tint: 'rgba(162,56,255,0.16)', border: 'rgba(162,56,255,0.36)' },
+      { name: 'TIDAL', abbr: 'TD', url: 'https://listen.tidal.com/', pkg: 'com.aspiro.tidal', grad: 'linear-gradient(135deg,#334155,#0f172a)', tint: 'rgba(148,163,184,0.14)', border: 'rgba(148,163,184,0.32)' },
+      { name: 'Bandcamp', abbr: 'BC', url: 'https://bandcamp.com/', pkg: 'com.bandcamp.android', grad: 'linear-gradient(135deg,#1da0c3,#0e7490)', tint: 'rgba(29,160,195,0.15)', border: 'rgba(29,160,195,0.34)' },
+      { name: 'Audiomack', abbr: 'AU', url: 'https://audiomack.com/', pkg: 'com.audiomack', grad: 'linear-gradient(135deg,#ffa200,#92400e)', tint: 'rgba(255,162,0,0.15)', border: 'rgba(255,162,0,0.36)' },
+      { name: 'Mixcloud', abbr: 'MX', url: 'https://www.mixcloud.com/', pkg: 'com.mixcloud.player', grad: 'linear-gradient(135deg,#52aad8,#1d4ed8)', tint: 'rgba(82,170,216,0.15)', border: 'rgba(82,170,216,0.34)' },
+      { name: 'Pocket Casts', abbr: 'PC', url: 'https://play.pocketcasts.com/', pkg: 'au.com.shiftyjelly.pocketcasts', grad: 'linear-gradient(135deg,#f43e37,#991b1b)', tint: 'rgba(244,62,55,0.14)', border: 'rgba(244,62,55,0.34)' },
+      { name: 'TuneIn Radio', abbr: 'TI', url: 'https://tunein.com/', pkg: 'tunein.player', grad: 'linear-gradient(135deg,#14d8cc,#0f766e)', tint: 'rgba(20,216,204,0.15)', border: 'rgba(20,216,204,0.36)' },
+      { name: 'Radio Garden', abbr: 'RG', url: 'https://radio.garden/', pkg: 'com.jonathanpuckey.radiogarden', grad: 'linear-gradient(135deg,#22c55e,#15803d)', tint: 'rgba(34,197,94,0.15)', border: 'rgba(34,197,94,0.36)' },
+      { name: 'Last.fm', abbr: 'LF', url: 'https://www.last.fm/', pkg: 'fm.last.android', grad: 'linear-gradient(135deg,#d51007,#7f1d1d)', tint: 'rgba(213,16,7,0.14)', border: 'rgba(213,16,7,0.34)' },
+      { name: 'Qobuz', abbr: 'QB', url: 'https://play.qobuz.com/', pkg: 'com.qobuz.music', grad: 'linear-gradient(135deg,#2563eb,#1e3a8a)', tint: 'rgba(37,99,235,0.15)', border: 'rgba(37,99,235,0.36)' }
+    ];
+
     function initDiscoverTab() {
       if (!state.ottRendered) {
         renderOttGrid();
         renderArchCats();
         state.ottRendered = true;
+      }
+      if (!state.musicPlatRendered) {
+        renderMusicPlatGrid();
+        state.musicPlatRendered = true;
       }
       setDiscoverMode(state.discMode || 'ott');
     }
@@ -2738,7 +2799,7 @@
     function setDiscoverMode(mode) {
       if (mode === 'freetv') mode = 'ott';
       state.discMode = mode;
-      ['ott', 'archive', 'jellyfin'].forEach(m => {
+      ['ott', 'music', 'archive', 'jellyfin'].forEach(m => {
         const b = document.getElementById('disc-tab-' + m);
         const p = document.getElementById('disc-pane-' + m);
         if (b) b.classList.toggle('active', m === mode);
@@ -2746,6 +2807,45 @@
       });
       if (mode === 'archive' && !state.archLoaded) searchArchive(1);
       if (mode === 'jellyfin') refreshJellyfinStatusAndData();
+    }
+
+    function renderMusicPlatGrid() {
+      const g = document.getElementById('music-plat-grid');
+      if (!g) return;
+      g.innerHTML = MUSIC_PLATFORMS.map((m, idx) => `
+        <div class="ott-card" style="background:linear-gradient(150deg, ${m.tint}, rgba(14,18,32,0.95));border-color:${m.border};" onclick="openMusicPlatInApp(${idx})">
+          <div class="ott-top">
+            <div class="ott-badge" style="background:${m.grad};">${esc(m.abbr)}</div>
+            <button class="ott-app-btn" title="Open Official App" onclick="event.stopPropagation();launchMusicPlatNative(${idx})">↗</button>
+          </div>
+          <div>
+            <div class="ott-name">${esc(m.name)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openMusicPlatInApp(idx) {
+      const m = MUSIC_PLATFORMS[idx];
+      if (!m) return;
+      openInAppMusic(m.url, m.name);
+    }
+
+    function launchMusicPlatNative(idx) {
+      const m = MUSIC_PLATFORMS[idx];
+      if (!m) return;
+      if (hasBridge() && window.AndroidBridge.launchOttApp) {
+        window.AndroidBridge.launchOttApp(m.pkg, m.url, m.name);
+      } else {
+        openInAppMusic(m.url, m.name);
+      }
+    }
+
+    function openCustomMusicSite() {
+      let url = (document.getElementById('music-custom-url')?.value || '').trim();
+      if (!url) { showToast('Music website URL daalein'); return; }
+      if (!url.startsWith('http://') && !url.startsWith('https://')) url = 'https://' + url;
+      openInAppMusic(url, 'StreamX Music');
     }
 
     function renderOttGrid() {
