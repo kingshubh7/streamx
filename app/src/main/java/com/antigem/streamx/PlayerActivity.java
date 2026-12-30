@@ -88,6 +88,7 @@ public class PlayerActivity extends Activity {
     private static final int GESTURE_VOLUME = 3;
     private static final String KEY_AUTO_NEXT = "auto_next";
     private static final String KEY_BG_PLAY = "bg_play";
+    private static final String KEY_SW_DECODE = "sw_decode";
     private static final String KEY_NOTIF_ASKED = "notif_perm_asked";
     private static final float MAX_ZOOM = 3.0f;
     private static final float MIN_ZOOM = 1.0f;
@@ -117,6 +118,7 @@ public class PlayerActivity extends Activity {
     private ArrayAdapter<String> castDialogAdapter;
     private RendererItem currentRenderer;
     private TextView currentTimeTv;
+    private TextView decodeBtn;
     private TextView dtLeftBadge;
     private TextView dtRightBadge;
     private Equalizer equalizer;
@@ -218,6 +220,7 @@ public class PlayerActivity extends Activity {
     private long resumeTimeMs = 0;
     private boolean isMuted = false;
     private boolean bgPlayEnabled = false;
+    private boolean useSwDecode = false;
     private float userZoom = MIN_ZOOM;
     private float panX = 0f;
     private float panY = 0f;
@@ -385,6 +388,7 @@ public class PlayerActivity extends Activity {
         SharedPreferences sp = getSharedPreferences(PREFS_PLAYER, MODE_PRIVATE);
         autoPlayNext = sp.getBoolean(KEY_AUTO_NEXT, true);
         bgPlayEnabled = sp.getBoolean(KEY_BG_PLAY, false);
+        useSwDecode = sp.getBoolean(KEY_SW_DECODE, false);
 
         loadFromIntent(getIntent());
         if (streamUrl == null || streamUrl.isEmpty() || !SecurityStore.isAllowedMediaScheme(streamUrl)) {
@@ -404,6 +408,7 @@ public class PlayerActivity extends Activity {
         initLibVlcAndPlay();
         updateBgPlayUi();
         updateAutoNextButtonStyle();
+        updateDecodeButtonStyle();
     }
 
     @Override
@@ -1128,6 +1133,17 @@ public class PlayerActivity extends Activity {
         });
         bottomActions.addView(speedBtn, bmLp);
 
+        decodeBtn = makePill("HW", -1726604500, 872415231, 12);
+        decodeBtn.setContentDescription("Decoder mode (HW/SW)");
+        decodeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleDecodeMode();
+                scheduleAutoHide();
+            }
+        });
+        bottomActions.addView(decodeBtn, bmLp);
+
         TextView rotBtn = makePill("⟳", -1726604500, 872415231, 14);
         rotBtn.setContentDescription("Rotate");
         rotBtn.setOnClickListener(new View.OnClickListener() {
@@ -1379,6 +1395,47 @@ public class PlayerActivity extends Activity {
         getSharedPreferences(PREFS_PLAYER, MODE_PRIVATE).edit().putBoolean(KEY_AUTO_NEXT, autoPlayNext).apply();
         updateAutoNextButtonStyle();
         showHud(autoPlayNext ? "Auto-Next: ON" : "Auto-Next: OFF");
+    }
+
+    private void updateDecodeButtonStyle() {
+        if (decodeBtn == null) {
+            return;
+        }
+        decodeBtn.setText(useSwDecode ? "SW" : "HW");
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(999));
+        bg.setColor(useSwDecode ? -1441378717 : -1726604500);
+        bg.setStroke(dp(1), useSwDecode ? -1725770770 : 872415231);
+        decodeBtn.setBackground(bg);
+    }
+
+    private void toggleDecodeMode() {
+        if (mediaPlayer == null) {
+            return;
+        }
+        useSwDecode = !useSwDecode;
+        getSharedPreferences(PREFS_PLAYER, MODE_PRIVATE).edit().putBoolean(KEY_SW_DECODE, useSwDecode).apply();
+        updateDecodeButtonStyle();
+        if (!isLiveStream) {
+            long pos = 0L;
+            try {
+                pos = mediaPlayer.getTime();
+            } catch (Throwable ignored) {
+            }
+            if (pos <= 0L && currentTimeMs > 0L) {
+                pos = currentTimeMs;
+            }
+            if (pos > 0L) {
+                resumeTimeMs = pos;
+            }
+        }
+        showLoading(useSwDecode ? "Switching to SW decode..." : "Switching to HW decode...");
+        try {
+            mediaPlayer.stop();
+        } catch (Throwable ignored) {
+        }
+        playCurrentMedia();
+        showHud(useSwDecode ? "Decoder: SW (Software)" : "Decoder: HW (Hardware)");
     }
 
     private void updateTimeLabels() {
@@ -1698,7 +1755,7 @@ public class PlayerActivity extends Activity {
             media = new Media(libVlc, uri);
         }
         if (currentRenderer == null) {
-            media.setHWDecoderEnabled(true, false);
+            media.setHWDecoderEnabled(!useSwDecode, false);
         }
         media.addOption(isLiveStream ? ":network-caching=2000" : ":network-caching=4000");
         media.addOption(":http-reconnect");
