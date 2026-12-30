@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <id name="player_surface_frame" />
+    <id name="remote_player_surface" />
+    <id name="remote_player_surface_frame" />
+    <id name="remote_subtitles_surface" />
+    <id name="subtitles_surface_stub" />
+    <id name="surface_stub" />
+    <id name="surface_subtitles" />
+    <id name="surface_video" />
+    <id name="texture_stub" />
+    <id name="texture_video" />
+</resources>

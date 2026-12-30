@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <public type="color" name="black" id="0x7f010000" />
+    <public type="drawable" name="ic_launcher" id="0x7f020000" />
+    <public type="drawable" name="ic_pip_bg" id="0x7f020001" />
+    <public type="drawable" name="ic_pip_next" id="0x7f020002" />
+    <public type="drawable" name="ic_pip_pause" id="0x7f020003" />
+    <public type="drawable" name="ic_pip_play" id="0x7f020004" />
+    <public type="id" name="player_surface_frame" id="0x7f030000" />
+    <public type="id" name="remote_player_surface" id="0x7f030001" />
+    <public type="id" name="remote_player_surface_frame" id="0x7f030002" />
+    <public type="id" name="remote_subtitles_surface" id="0x7f030003" />
+    <public type="id" name="subtitles_surface_stub" id="0x7f030004" />
+    <public type="id" name="surface_stub" id="0x7f030005" />
+    <public type="id" name="surface_subtitles" id="0x7f030006" />
+    <public type="id" name="surface_video" id="0x7f030007" />
+    <public type="id" name="texture_stub" id="0x7f030008" />
+    <public type="id" name="texture_video" id="0x7f030009" />
+    <public type="layout" name="player_remote" id="0x7f040000" />
+    <public type="layout" name="surface_view" id="0x7f040001" />
+    <public type="layout" name="texture_view" id="0x7f040002" />
+    <public type="layout" name="vlc_video_layout" id="0x7f040003" />
+    <public type="string" name="app_name" id="0x7f050000" />
+    <public type="string" name="build_libvlc_revision" id="0x7f050001" />
+    <public type="string" name="build_vlc_revision" id="0x7f050002" />
+    <public type="xml" name="network_security_config" id="0x7f060000" />
+</resources>

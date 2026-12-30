@@ -1,0 +1,26 @@
+# Signing keys & passwords (NEVER commit!)
+*.jks
+*.keystore
+*.idsig
+*.pk8
+*.pem
+.ks_pass
+
+# Compiled binaries & SDK artifacts
+*.apk
+build/
+sdk/
+
+# Local reverse-engineering / scratch outputs
+orig/
+apktool_out/
+jadx_out/
+analysis/
+verify_jadx/
+
+# OS / Editor
+.DS_Store
+*.swp
+.idea/
+.gradle/
+local.properties

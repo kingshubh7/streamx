@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StreamX</string>
+    <string name="build_libvlc_revision">05d76f3</string>
+    <string name="build_vlc_revision">3948b27856</string>
+</resources>

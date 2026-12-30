@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- StreamX supports user-configured LAN Jellyfin, Telegram backend, and HTTP IPTV/Xtream providers. -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- Enforce HTTPS for major OTT sites loaded in MusicWebActivity -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">netflix.com</domain>
+        <domain includeSubdomains="true">primevideo.com</domain>
+        <domain includeSubdomains="true">hotstar.com</domain>
+        <domain includeSubdomains="true">jiocinema.com</domain>
+        <domain includeSubdomains="true">zee5.com</domain>
+        <domain includeSubdomains="true">sonyliv.com</domain>
+        <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="true">spotify.com</domain>
+        <domain includeSubdomains="true">archive.org</domain>
+    </domain-config>
+</network-security-config>
