@@ -373,7 +373,6 @@ public class PlayerActivity extends Activity {
                 }
                 mediaPlayer.setUseOrientationFromBounds(Boolean.TRUE);
                 mediaPlayer.setVideoScale(SCALE_TYPES[scaleIndex]);
-                mediaPlayer.updateVideoSurfaces();
                 forceCenterChildren(videoLayout);
             } catch (Throwable ignored) {
             }
@@ -1561,7 +1560,14 @@ public class PlayerActivity extends Activity {
             mediaPlayer.setUseOrientationFromBounds(Boolean.TRUE);
         } catch (Throwable ignored) {
         }
-        mediaPlayer.attachViews(videoLayout, null, true, true);
+        // Use SurfaceView (useTextureView=false) so LibVLC VideoHelper centers and scales frames reliably
+        // without TextureView SurfaceTexture viewport/offset distortion, and enables the subtitle surface.
+        mediaPlayer.attachViews(videoLayout, null, true, false);
+        try {
+            mediaPlayer.setAspectRatio(null);
+            mediaPlayer.setScale(0f);
+        } catch (Throwable ignored) {
+        }
         mediaPlayer.setVideoScale(SCALE_TYPES[scaleIndex]);
         scheduleSurfaceUpdate();
 
@@ -1639,6 +1645,9 @@ public class PlayerActivity extends Activity {
                     case MediaPlayer.Event.EncounteredError:
                         hideLoading();
                         showStreamErrorDialog();
+                        break;
+                    case MediaPlayer.Event.Vout:
+                        scheduleSurfaceUpdate();
                         break;
                     case MediaPlayer.Event.TimeChanged:
                         currentTimeMs = event.getTimeChanged();
@@ -2526,6 +2535,7 @@ public class PlayerActivity extends Activity {
         }
         scaleIndex = (scaleIndex + 1) % SCALE_TYPES.length;
         try {
+            mediaPlayer.setAspectRatio(null);
             mediaPlayer.setScale(0f);
         } catch (Throwable ignored) {
         }
@@ -3042,6 +3052,7 @@ public class PlayerActivity extends Activity {
         handler.removeCallbacks(updateSurfaceTask);
         videoLayout.post(updateSurfaceTask);
         handler.postDelayed(updateSurfaceTask, 220L);
+        handler.postDelayed(updateSurfaceTask, 500L);
     }
 
     @Override

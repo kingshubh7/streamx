@@ -31,6 +31,7 @@ public class MediaPlayer {
         public static final int EncounteredError = 266;
         public static final int TimeChanged = 267;
         public static final int LengthChanged = 273;
+        public static final int Vout = 274;
 
         protected Event(int type) {
             super(type);
@@ -73,6 +74,10 @@ public class MediaPlayer {
     }
 
     public void setScale(float scale) {
+        throw new RuntimeException("Stub");
+    }
+
+    public void setAspectRatio(String aspectRatio) {
         throw new RuntimeException("Stub");
     }
 
