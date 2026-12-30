@@ -107,17 +107,7 @@ public class PlayerActivity extends Activity {
                     | PlaybackState.ACTION_PLAY_PAUSE;
 
     private static final float[] SPEEDS = {1.0f, 1.25f, 1.5f, 2.0f, 2.5f, 0.5f, 0.75f};
-    private static final MediaPlayer.ScaleType[] SCALE_TYPES = {
-            MediaPlayer.ScaleType.SURFACE_BEST_FIT,
-            MediaPlayer.ScaleType.SURFACE_FIT_SCREEN,
-            MediaPlayer.ScaleType.SURFACE_FILL,
-            MediaPlayer.ScaleType.SURFACE_16_9,
-            MediaPlayer.ScaleType.SURFACE_4_3,
-            MediaPlayer.ScaleType.SURFACE_ORIGINAL
-    };
-    private static final String[] SCALE_LABELS = {"Best Fit", "Fit Screen", "Fill", "16:9", "4:3", "Original"};
 
-    private TextView aspectBtn;
     private AudioManager audioManager;
     private TextView autoNextBtn;
     private TextView bgPlayBtn;
@@ -220,7 +210,6 @@ public class PlayerActivity extends Activity {
     private long lastSaveTimeMs = 0;
     private ParcelFileDescriptor localPfd = null;
     private int speedIndex = 0;
-    private int scaleIndex = 0;
     private boolean controlsVisible = true;
     private boolean isLocked = false;
     private boolean isSeekingByUser = false;
@@ -372,7 +361,7 @@ public class PlayerActivity extends Activity {
                     videoLayout.setPivotY(videoLayout.getHeight() * 0.5f);
                 }
                 mediaPlayer.setUseOrientationFromBounds(Boolean.TRUE);
-                mediaPlayer.setVideoScale(SCALE_TYPES[scaleIndex]);
+                mediaPlayer.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
                 forceCenterChildren(videoLayout);
             } catch (Throwable ignored) {
             }
@@ -1139,17 +1128,6 @@ public class PlayerActivity extends Activity {
         });
         bottomActions.addView(speedBtn, bmLp);
 
-        aspectBtn = makePill("⤢", -1726604500, 872415231, 14);
-        aspectBtn.setContentDescription("Aspect/Zoom mode");
-        aspectBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                cycleAspectRatio();
-                scheduleAutoHide();
-            }
-        });
-        bottomActions.addView(aspectBtn, bmLp);
-
         TextView rotBtn = makePill("⟳", -1726604500, 872415231, 14);
         rotBtn.setContentDescription("Rotate");
         rotBtn.setOnClickListener(new View.OnClickListener() {
@@ -1551,6 +1529,9 @@ public class PlayerActivity extends Activity {
         opts.add("--no-skip-frames");
         opts.add("--sub-margin=36");
         opts.add("--freetype-rel-fontsize=18");
+        // Force OpenGL ES2 output (matches VLC for Android's "OpenGL ES2: Force on") to avoid
+        // MediaCodec/android_display half-screen or top-left crop bugs on AV1/HEVC/10-bit/HyperOS.
+        opts.add("--vout=gles2,none");
         if (!userAgent.isEmpty()) {
             opts.add("--http-user-agent=" + userAgent);
         }
@@ -1560,15 +1541,14 @@ public class PlayerActivity extends Activity {
             mediaPlayer.setUseOrientationFromBounds(Boolean.TRUE);
         } catch (Throwable ignored) {
         }
-        // Use SurfaceView (useTextureView=false) so LibVLC VideoHelper centers and scales frames reliably
-        // without TextureView SurfaceTexture viewport/offset distortion, and enables the subtitle surface.
+        // Always render on SurfaceView centered at the video's original aspect ratio (no aspect cycling).
         mediaPlayer.attachViews(videoLayout, null, true, false);
         try {
             mediaPlayer.setAspectRatio(null);
             mediaPlayer.setScale(0f);
         } catch (Throwable ignored) {
         }
-        mediaPlayer.setVideoScale(SCALE_TYPES[scaleIndex]);
+        mediaPlayer.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
         scheduleSurfaceUpdate();
 
         mediaPlayer.setEventListener(new MediaPlayer.EventListener() {
@@ -2524,27 +2504,6 @@ public class PlayerActivity extends Activity {
             speedBtn.setText(label);
         }
         showHud("Speed: " + label);
-    }
-
-    private void cycleAspectRatio() {
-        if (mediaPlayer == null) {
-            return;
-        }
-        if (userZoom > 1.01f) {
-            resetZoom(false);
-        }
-        scaleIndex = (scaleIndex + 1) % SCALE_TYPES.length;
-        try {
-            mediaPlayer.setAspectRatio(null);
-            mediaPlayer.setScale(0f);
-        } catch (Throwable ignored) {
-        }
-        mediaPlayer.setVideoScale(SCALE_TYPES[scaleIndex]);
-        scheduleSurfaceUpdate();
-        showHud("Aspect: " + SCALE_LABELS[scaleIndex]);
-        if (aspectBtn != null) {
-            aspectBtn.setText(scaleIndex == 0 ? "⤢" : "⤡");
-        }
     }
 
     private void toggleOrientation() {
