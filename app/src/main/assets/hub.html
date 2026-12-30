@@ -1666,7 +1666,7 @@
       jfTimer: null,
       jfReqSeq: 0,
       jfSeriesName: '',
-      appVersion: '1.8'
+      appVersion: '1.9'
     };
 
     function esc(s) {
@@ -2763,24 +2763,24 @@
     ];
 
     const MUSIC_PLATFORMS = [
-      { name: 'YouTube Music', abbr: 'YM', url: 'https://music.youtube.com/', pkg: 'com.google.android.apps.youtube.music', grad: 'linear-gradient(135deg,#ff0033,#7f1d1d)', tint: 'rgba(255,0,51,0.16)', border: 'rgba(255,0,51,0.38)' },
-      { name: 'Spotify', abbr: 'SP', url: 'https://open.spotify.com/', pkg: 'com.spotify.music', grad: 'linear-gradient(135deg,#1db954,#065f46)', tint: 'rgba(29,185,84,0.16)', border: 'rgba(29,185,84,0.38)' },
-      { name: 'JioSaavn', abbr: 'JS', url: 'https://www.jiosaavn.com/', pkg: 'com.jio.media.jiobeats', grad: 'linear-gradient(135deg,#2bc5b4,#0f766e)', tint: 'rgba(43,197,180,0.15)', border: 'rgba(43,197,180,0.36)' },
-      { name: 'Gaana', abbr: 'GA', url: 'https://gaana.com/', pkg: 'com.gaana', grad: 'linear-gradient(135deg,#e72c30,#991b1b)', tint: 'rgba(231,44,48,0.15)', border: 'rgba(231,44,48,0.36)' },
-      { name: 'Apple Music', abbr: 'AM', url: 'https://music.apple.com/', pkg: 'com.apple.android.music', grad: 'linear-gradient(135deg,#fc3c44,#be123c)', tint: 'rgba(252,60,68,0.16)', border: 'rgba(252,60,68,0.38)' },
-      { name: 'Amazon Music', abbr: 'AZ', url: 'https://music.amazon.in/', pkg: 'com.amazon.mp3', grad: 'linear-gradient(135deg,#00a8e1,#1e3a8a)', tint: 'rgba(0,168,225,0.15)', border: 'rgba(0,168,225,0.36)' },
-      { name: 'SoundCloud', abbr: 'SC', url: 'https://soundcloud.com/', pkg: 'com.soundcloud.android', grad: 'linear-gradient(135deg,#ff5500,#b45309)', tint: 'rgba(255,85,0,0.15)', border: 'rgba(255,85,0,0.36)' },
-      { name: 'Hungama', abbr: 'HM', url: 'https://www.hungama.com/music/', pkg: 'com.hungama.myplay.activity', grad: 'linear-gradient(135deg,#a855f7,#4c1d95)', tint: 'rgba(168,85,247,0.16)', border: 'rgba(168,85,247,0.36)' },
-      { name: 'Deezer', abbr: 'DZ', url: 'https://www.deezer.com/', pkg: 'deezer.android.app', grad: 'linear-gradient(135deg,#a238ff,#6d28d9)', tint: 'rgba(162,56,255,0.16)', border: 'rgba(162,56,255,0.36)' },
-      { name: 'TIDAL', abbr: 'TD', url: 'https://listen.tidal.com/', pkg: 'com.aspiro.tidal', grad: 'linear-gradient(135deg,#334155,#0f172a)', tint: 'rgba(148,163,184,0.14)', border: 'rgba(148,163,184,0.32)' },
-      { name: 'Bandcamp', abbr: 'BC', url: 'https://bandcamp.com/', pkg: 'com.bandcamp.android', grad: 'linear-gradient(135deg,#1da0c3,#0e7490)', tint: 'rgba(29,160,195,0.15)', border: 'rgba(29,160,195,0.34)' },
-      { name: 'Audiomack', abbr: 'AU', url: 'https://audiomack.com/', pkg: 'com.audiomack', grad: 'linear-gradient(135deg,#ffa200,#92400e)', tint: 'rgba(255,162,0,0.15)', border: 'rgba(255,162,0,0.36)' },
-      { name: 'Mixcloud', abbr: 'MX', url: 'https://www.mixcloud.com/', pkg: 'com.mixcloud.player', grad: 'linear-gradient(135deg,#52aad8,#1d4ed8)', tint: 'rgba(82,170,216,0.15)', border: 'rgba(82,170,216,0.34)' },
-      { name: 'Pocket Casts', abbr: 'PC', url: 'https://play.pocketcasts.com/', pkg: 'au.com.shiftyjelly.pocketcasts', grad: 'linear-gradient(135deg,#f43e37,#991b1b)', tint: 'rgba(244,62,55,0.14)', border: 'rgba(244,62,55,0.34)' },
-      { name: 'TuneIn Radio', abbr: 'TI', url: 'https://tunein.com/', pkg: 'tunein.player', grad: 'linear-gradient(135deg,#14d8cc,#0f766e)', tint: 'rgba(20,216,204,0.15)', border: 'rgba(20,216,204,0.36)' },
-      { name: 'Radio Garden', abbr: 'RG', url: 'https://radio.garden/', pkg: 'com.jonathanpuckey.radiogarden', grad: 'linear-gradient(135deg,#22c55e,#15803d)', tint: 'rgba(34,197,94,0.15)', border: 'rgba(34,197,94,0.36)' },
-      { name: 'Last.fm', abbr: 'LF', url: 'https://www.last.fm/', pkg: 'fm.last.android', grad: 'linear-gradient(135deg,#d51007,#7f1d1d)', tint: 'rgba(213,16,7,0.14)', border: 'rgba(213,16,7,0.34)' },
-      { name: 'Qobuz', abbr: 'QB', url: 'https://play.qobuz.com/', pkg: 'com.qobuz.music', grad: 'linear-gradient(135deg,#2563eb,#1e3a8a)', tint: 'rgba(37,99,235,0.15)', border: 'rgba(37,99,235,0.36)' }
+      { name: 'YouTube Music', abbr: 'YM', logo: 'music/youtubemusic.png', url: 'https://music.youtube.com/', pkg: 'com.google.android.apps.youtube.music', grad: 'linear-gradient(135deg,#ff0033,#7f1d1d)', tint: 'rgba(255,0,51,0.16)', border: 'rgba(255,0,51,0.38)' },
+      { name: 'Spotify', abbr: 'SP', logo: 'music/spotify.svg', url: 'https://open.spotify.com/', pkg: 'com.spotify.music', grad: 'linear-gradient(135deg,#1db954,#065f46)', tint: 'rgba(29,185,84,0.16)', border: 'rgba(29,185,84,0.38)' },
+      { name: 'JioSaavn', abbr: 'JS', logo: 'music/jiosaavn.png', url: 'https://www.jiosaavn.com/', pkg: 'com.jio.media.jiobeats', grad: 'linear-gradient(135deg,#2bc5b4,#0f766e)', tint: 'rgba(43,197,180,0.15)', border: 'rgba(43,197,180,0.36)' },
+      { name: 'Gaana', abbr: 'GA', logo: 'music/gaana.png', url: 'https://gaana.com/', pkg: 'com.gaana', grad: 'linear-gradient(135deg,#e72c30,#991b1b)', tint: 'rgba(231,44,48,0.15)', border: 'rgba(231,44,48,0.36)' },
+      { name: 'Apple Music', abbr: 'AM', logo: 'music/applemusic.png', url: 'https://music.apple.com/', pkg: 'com.apple.android.music', grad: 'linear-gradient(135deg,#fc3c44,#be123c)', tint: 'rgba(252,60,68,0.16)', border: 'rgba(252,60,68,0.38)' },
+      { name: 'Amazon Music', abbr: 'AZ', logo: 'music/amazonmusic.png', url: 'https://music.amazon.in/', pkg: 'com.amazon.mp3', grad: 'linear-gradient(135deg,#00a8e1,#1e3a8a)', tint: 'rgba(0,168,225,0.15)', border: 'rgba(0,168,225,0.36)' },
+      { name: 'SoundCloud', abbr: 'SC', logo: 'music/soundcloud.png', url: 'https://soundcloud.com/', pkg: 'com.soundcloud.android', grad: 'linear-gradient(135deg,#ff5500,#b45309)', tint: 'rgba(255,85,0,0.15)', border: 'rgba(255,85,0,0.36)' },
+      { name: 'Hungama', abbr: 'HM', logo: 'music/hungama.svg', url: 'https://www.hungama.com/music/', pkg: 'com.hungama.myplay.activity', grad: 'linear-gradient(135deg,#a855f7,#4c1d95)', tint: 'rgba(168,85,247,0.16)', border: 'rgba(168,85,247,0.36)' },
+      { name: 'Deezer', abbr: 'DZ', logo: 'music/deezer.svg', url: 'https://www.deezer.com/', pkg: 'deezer.android.app', grad: 'linear-gradient(135deg,#a238ff,#6d28d9)', tint: 'rgba(162,56,255,0.16)', border: 'rgba(162,56,255,0.36)' },
+      { name: 'TIDAL', abbr: 'TD', logo: 'music/tidal.svg', url: 'https://listen.tidal.com/', pkg: 'com.aspiro.tidal', grad: 'linear-gradient(135deg,#334155,#0f172a)', tint: 'rgba(148,163,184,0.14)', border: 'rgba(148,163,184,0.32)' },
+      { name: 'Bandcamp', abbr: 'BC', logo: 'music/bandcamp.svg', url: 'https://bandcamp.com/', pkg: 'com.bandcamp.android', grad: 'linear-gradient(135deg,#1da0c3,#0e7490)', tint: 'rgba(29,160,195,0.15)', border: 'rgba(29,160,195,0.34)' },
+      { name: 'Audiomack', abbr: 'AU', logo: 'music/audiomack.png', url: 'https://audiomack.com/', pkg: 'com.audiomack', grad: 'linear-gradient(135deg,#ffa200,#92400e)', tint: 'rgba(255,162,0,0.15)', border: 'rgba(255,162,0,0.36)' },
+      { name: 'Mixcloud', abbr: 'MX', logo: 'music/mixcloud.png', url: 'https://www.mixcloud.com/', pkg: 'com.mixcloud.player', grad: 'linear-gradient(135deg,#52aad8,#1d4ed8)', tint: 'rgba(82,170,216,0.15)', border: 'rgba(82,170,216,0.34)' },
+      { name: 'Pocket Casts', abbr: 'PC', logo: 'music/pocketcasts.png', url: 'https://play.pocketcasts.com/', pkg: 'au.com.shiftyjelly.pocketcasts', grad: 'linear-gradient(135deg,#f43e37,#991b1b)', tint: 'rgba(244,62,55,0.14)', border: 'rgba(244,62,55,0.34)' },
+      { name: 'TuneIn Radio', abbr: 'TI', logo: 'music/tunein.png', url: 'https://tunein.com/', pkg: 'tunein.player', grad: 'linear-gradient(135deg,#14d8cc,#0f766e)', tint: 'rgba(20,216,204,0.15)', border: 'rgba(20,216,204,0.36)' },
+      { name: 'Radio Garden', abbr: 'RG', logo: 'music/radiogarden.png', url: 'https://radio.garden/', pkg: 'com.jonathanpuckey.radiogarden', grad: 'linear-gradient(135deg,#22c55e,#15803d)', tint: 'rgba(34,197,94,0.15)', border: 'rgba(34,197,94,0.36)' },
+      { name: 'Last.fm', abbr: 'LF', logo: 'music/lastfm.png', url: 'https://www.last.fm/', pkg: 'fm.last.android', grad: 'linear-gradient(135deg,#d51007,#7f1d1d)', tint: 'rgba(213,16,7,0.14)', border: 'rgba(213,16,7,0.34)' },
+      { name: 'Qobuz', abbr: 'QB', logo: 'music/qobuz.png', url: 'https://play.qobuz.com/', pkg: 'com.qobuz.music', grad: 'linear-gradient(135deg,#2563eb,#1e3a8a)', tint: 'rgba(37,99,235,0.15)', border: 'rgba(37,99,235,0.36)' }
     ];
 
     function initDiscoverTab() {
@@ -2815,7 +2815,9 @@
       g.innerHTML = MUSIC_PLATFORMS.map((m, idx) => `
         <div class="ott-card" style="background:linear-gradient(150deg, ${m.tint}, rgba(14,18,32,0.95));border-color:${m.border};" onclick="openMusicPlatInApp(${idx})">
           <div class="ott-top">
-            <div class="ott-badge" style="background:${m.grad};">${esc(m.abbr)}</div>
+            <div class="ott-badge has-logo" style="background:${m.grad};">
+              <img src="${esc(m.logo)}" alt="${esc(m.name)}" onerror="this.parentElement.classList.remove('has-logo');this.parentElement.textContent='${esc(m.abbr)}';" />
+            </div>
             <button class="ott-app-btn" title="Open Official App" onclick="event.stopPropagation();launchMusicPlatNative(${idx})">↗</button>
           </div>
           <div>
