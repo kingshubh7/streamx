@@ -1,6 +1,7 @@
 package org.videolan.libvlc;
 
 import android.net.Uri;
+import org.videolan.libvlc.interfaces.AbstractVLCEvent;
 import org.videolan.libvlc.interfaces.ILibVLC;
 import org.videolan.libvlc.interfaces.IMedia;
 import org.videolan.libvlc.util.DisplayManager;
@@ -21,7 +22,7 @@ public class MediaPlayer {
         public String name;
     }
 
-    public static class Event {
+    public static class Event extends AbstractVLCEvent {
         public static final int Opening = 258;
         public static final int Buffering = 259;
         public static final int Playing = 260;
@@ -30,7 +31,10 @@ public class MediaPlayer {
         public static final int EncounteredError = 266;
         public static final int TimeChanged = 267;
         public static final int LengthChanged = 273;
-        public int type;
+
+        protected Event(int type) {
+            super(type);
+        }
 
         public float getBuffering() {
             throw new RuntimeException("Stub");
@@ -45,8 +49,7 @@ public class MediaPlayer {
         }
     }
 
-    public interface EventListener {
-        void onEvent(Event event);
+    public interface EventListener extends AbstractVLCEvent.Listener<Event> {
     }
 
     public MediaPlayer(ILibVLC libVlc) {
