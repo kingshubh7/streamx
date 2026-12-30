@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>StreamX Telegram</title>
+  <style>
+    :root {
+      --bg: #040508;
+      --surface: rgba(16, 18, 28, 0.92);
+      --surface-2: rgba(24, 28, 42, 0.95);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #8b95ad;
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --ok: #22c55e;
+      --err: #f87171;
+      --grad: linear-gradient(135deg, var(--accent), var(--accent-2));
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0 0 28px;
+      min-height: 100vh;
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse 85% 40% at 15% -10%, rgba(124, 92, 255, 0.22), transparent 60%),
+        radial-gradient(ellipse 65% 35% at 95% 5%, rgba(34, 211, 238, 0.12), transparent 58%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(7, 8, 13, 0.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.off { background: var(--err); box-shadow: none; }
+    .wrap { padding: 14px; max-width: 720px; margin: 0 auto; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    h2 { margin: 0 0 6px; font-size: 17px; }
+    p.hint { margin: 0 0 12px; color: var(--muted); font-size: 12.5px; line-height: 1.48; }
+    label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    input:focus, select:focus { border-color: var(--accent-2); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--grad);
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; }
+    button.sec {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.sm { padding: 7px 11px; font-size: 11.5px; border-radius: 9px; }
+    .seg {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .seg button {
+      flex: 1;
+      background: none;
+      color: var(--muted);
+      padding: 8px 6px;
+      font-size: 12px;
+    }
+    .seg button.active {
+      background: rgba(124, 92, 255, 0.28);
+      color: #fff;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .item:active { transform: scale(0.985); }
+    .ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(124, 92, 255, 0.34), rgba(34, 211, 238, 0.24));
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex: 0 0 auto;
+    }
+    .main { min-width: 0; flex: 1; }
+    .title {
+      font-size: 13.3px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .empty {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      font-size: 13px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: #141826;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.3px;
+      font-weight: 700;
+      display: none;
+      max-width: 90vw;
+      z-index: 50;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: min(100%, 760px);
+      background: #0d101c;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    video, audio { width: 100%; border-radius: 10px; background: #000; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot off" id="conn-dot"></span>
+      <span>StreamX Telegram</span>
+    </div>
+    <div class="row">
+      <button class="sec sm" id="btn-hub" style="display:none;">← Hub</button>
+      <button class="sec sm" id="btn-logout" style="display:none;">Logout</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- Login View -->
+    <div id="view-login" class="panel" style="display:none;">
+      <h2>Connect Telegram</h2>
+      <p class="hint">
+        Get your free <b>API ID</b> &amp; <b>API Hash</b> from <b>https://my.telegram.org</b> (API development tools).
+        Credentials stay locally in <code>~/.streamx-backend/config.json</code> (mode 0600).
+      </p>
+
+      <div id="step-phone">
+        <label for="api-id">Telegram API ID</label>
+        <input id="api-id" type="number" placeholder="12345678" />
+        <label for="api-hash">Telegram API Hash</label>
+        <input id="api-hash" type="password" placeholder="32-char API hash" />
+        <label for="phone">Phone Number (with country code)</label>
+        <input id="phone" type="tel" placeholder="+919876543210" />
+        <button id="btn-send-code" style="width:100%;">Send Login Code</button>
+      </div>
+
+      <div id="step-code" style="display:none;">
+        <label for="otp-code">OTP Code (from Telegram app)</label>
+        <input id="otp-code" type="text" inputmode="numeric" placeholder="12345" />
+        <button id="btn-verify-code" style="width:100%;">Verify Code</button>
+      </div>
+
+      <div id="step-pass" style="display:none;">
+        <label for="tg-pass" id="pass-label">Two-Step Verification (2FA) Password</label>
+        <input id="tg-pass" type="password" placeholder="Enter 2FA password" />
+        <button id="btn-verify-pass" style="width:100%;">Unlock &amp; Login</button>
+      </div>
+    </div>
+
+    <!-- Token Prompt (only when opened remotely with HOST=0.0.0.0) -->
+    <div id="view-token" class="panel" style="display:none;">
+      <h2>Access Token Required</h2>
+      <p class="hint">Copy the token printed in Termux console when running with <code>HOST=0.0.0.0</code>.</p>
+      <input id="remote-token" type="password" placeholder="Paste access token" />
+      <button id="btn-save-token" style="width:100%;">Continue</button>
+    </div>
+
+    <!-- Media Browser -->
+    <div id="view-app" style="display:none;">
+      <div class="row" style="margin-bottom:10px;">
+        <select id="chat-select" style="margin:0;flex:1;"></select>
+        <button class="sec sm" id="btn-refresh">↻</button>
+      </div>
+
+      <div class="seg">
+        <button class="active" data-kind="video">Videos</button>
+        <button data-kind="audio">Audio</button>
+        <button data-kind="all">All Files</button>
+      </div>
+
+      <div class="row" style="margin-bottom:10px;">
+        <input id="search-input" type="search" placeholder="Search filename or caption..." style="margin:0;flex:1;" />
+        <button class="sm" id="btn-play-all" style="display:none;">▶ Play All</button>
+      </div>
+
+      <div id="media-list"></div>
+      <div style="text-align:center;margin-top:10px;">
+        <button class="sec sm" id="btn-more" style="display:none;">Load More</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browser Fallback Modal -->
+  <div class="modal" id="player-modal">
+    <div class="modal-box">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <div id="player-title" style="font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+        <button class="sec sm" id="btn-close-player">Close</button>
+      </div>
+      <div id="player-slot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const hasBridge = () => !!(window.AndroidBridge && window.AndroidBridge.isAndroidApp);
+    const state = {
+      token: localStorage.getItem("sx_tg_token") || "",
+      authenticated: false,
+      chatId: "me",
+      kind: "video",
+      items: [],
+      offsetId: 0,
+      hasMore: false,
+      searchTimer: null
+    };
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function toast(msg, ms) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, ms || 2600);
+    }
+
+    function fmtDur(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      if (!s) return "";
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+    }
+
+    async function api(path, opts) {
+      const headers = Object.assign({ "Accept": "application/json" }, (opts && opts.headers) || {});
+      if (state.token) headers["x-access-token"] = state.token;
+      if (opts && opts.body) headers["Content-Type"] = "application/json";
+      const res = await fetch(path, Object.assign({}, opts, { headers }));
+      const data = await res.json().catch(() => ({ ok: false, error: "HTTP " + res.status }));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || ("HTTP " + res.status));
+      }
+      return data;
+    }
+
+    function showView(name) {
+      document.getElementById("view-login").style.display = name === "login" ? "block" : "none";
+      document.getElementById("view-token").style.display = name === "token" ? "block" : "none";
+      document.getElementById("view-app").style.display = name === "app" ? "block" : "none";
+      document.getElementById("btn-logout").style.display = state.authenticated ? "inline-block" : "none";
+      document.getElementById("conn-dot").classList.toggle("off", !state.authenticated);
+    }
+
+    async function boot() {
+      if (hasBridge() && window.AndroidBridge.openHub) {
+        const hb = document.getElementById("btn-hub");
+        hb.style.display = "inline-block";
+        hb.addEventListener("click", () => window.AndroidBridge.openHub());
+      }
+      try {
+        const sess = await api("/api/session");
+        if (sess.accessToken) {
+          state.token = sess.accessToken;
+          localStorage.setItem("sx_tg_token", state.token);
+        }
+        state.authenticated = !!sess.authenticated;
+        if (!state.token) {
+          showView("token");
+          return;
+        }
+        if (!state.authenticated) {
+          showView("login");
+          return;
+        }
+        showView("app");
+        await loadChats();
+        await loadMedia(false);
+      } catch (err) {
+        toast("Server error: " + err.message, 3500);
+        showView("login");
+      }
+    }
+
+    async function loadChats() {
+      const data = await api("/api/chats");
+      const sel = document.getElementById("chat-select");
+      sel.innerHTML = (data.chats || []).map(c =>
+        `<option value="${esc(c.id)}" ${String(c.id) === String(state.chatId) ? "selected" : ""}>${esc(c.title)} (${esc(c.type)})</option>`
+      ).join("");
+    }
+
+    async function loadMedia(append) {
+      const listEl = document.getElementById("media-list");
+      const q = document.getElementById("search-input").value.trim();
+      const offset = append ? state.offsetId : 0;
+      if (!append) {
+        listEl.innerHTML = `<div class="empty">Loading ${esc(state.kind)}...</div>`;
+      }
+      try {
+        const data = await api(
+          `/api/media?chatId=${encodeURIComponent(state.chatId)}&kind=${encodeURIComponent(state.kind)}&offsetId=${offset}&limit=40&q=${encodeURIComponent(q)}`
+        );
+        const batch = data.items || [];
+        state.items = append ? state.items.concat(batch) : batch;
+        state.offsetId = data.nextOffsetId || 0;
+        state.hasMore = !!data.hasMore;
+        renderMedia();
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">Failed: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderMedia() {
+      const listEl = document.getElementById("media-list");
+      const playAll = document.getElementById("btn-play-all");
+      const more = document.getElementById("btn-more");
+      playAll.style.display = state.items.length > 1 ? "inline-block" : "none";
+      more.style.display = state.hasMore ? "inline-block" : "none";
+      if (!state.items.length) {
+        listEl.innerHTML = `<div class="empty">No matching media in this chat.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.items.map((it, idx) => {
+        const dur = fmtDur(it.durationSec);
+        const ico = state.kind === "audio" || (it.mimeType || "").startsWith("audio/") ? "♫" : "▶";
+        return `<div class="item" data-idx="${idx}">
+          <div class="ico">${ico}</div>
+          <div class="main">
+            <div class="title">${esc(it.title)}</div>
+            <div class="meta">${esc(it.sizeFormatted)}${dur ? " • " + esc(dur) : ""}</div>
+          </div>
+        </div>`;
+      }).join("");
+      listEl.querySelectorAll(".item").forEach(el => {
+        el.addEventListener("click", () => playAt(Number(el.dataset.idx)));
+      });
+    }
+
+    function playAt(idx) {
+      const queue = state.items.map(it => ({
+        url: it.streamUrl,
+        title: it.title,
+        subtitle: it.sizeFormatted,
+        mimeType: it.mimeType || "video/*",
+        sourceType: "telegram",
+        isLive: false,
+        chatId: state.chatId,
+        serverBaseUrl: window.location.origin,
+        authToken: state.token
+      }));
+      if (!queue[idx]) return;
+      if (hasBridge() && window.AndroidBridge.playNativeQueue) {
+        window.AndroidBridge.playNativeQueue(
+          JSON.stringify(queue), idx, state.chatId, window.location.origin, state.token
+        );
+        return;
+      }
+      const item = queue[idx];
+      document.getElementById("player-title").textContent = item.title;
+      const slot = document.getElementById("player-slot");
+      const tag = (item.mimeType || "").startsWith("audio/") ? "audio" : "video";
+      slot.innerHTML = `<${tag} controls autoplay src="${esc(item.url)}"></${tag}>`;
+      document.getElementById("player-modal").classList.add("open");
+    }
+
+    document.getElementById("btn-close-player").addEventListener("click", () => {
+      document.getElementById("player-slot").innerHTML = "";
+      document.getElementById("player-modal").classList.remove("open");
+    });
+
+    document.getElementById("btn-save-token").addEventListener("click", () => {
+      state.token = document.getElementById("remote-token").value.trim();
+      localStorage.setItem("sx_tg_token", state.token);
+      boot();
+    });
+
+    document.getElementById("btn-send-code").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        await api("/api/auth/send-code", {
+          method: "POST",
+          body: JSON.stringify({
+            apiId: Number(document.getElementById("api-id").value.trim()),
+            apiHash: document.getElementById("api-hash").value.trim(),
+            phoneNumber: document.getElementById("phone").value.trim()
+          })
+        });
+        document.getElementById("step-phone").style.display = "none";
+        document.getElementById("step-code").style.display = "block";
+        toast("Code sent to Telegram app ✓");
+      } catch (err) {
+        toast(err.message, 3500);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btn-verify-code").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        const res = await api("/api/auth/verify-code", {
+          method: "POST",
+          body: JSON.stringify({ code: document.getElementById("otp-code").value.trim() })
+        });
+        if (res.needsPassword) {
+          document.getElementById("step-code").style.display = "none";
+          document.getElementById("step-pass").style.display = "block";
+          if (res.hint) {
+            document.getElementById("pass-label").textContent = "2FA Password (Hint: " + res.hint + ")";
+          }
+          toast("2FA password required");
+          return;
+        }
+        state.token = res.accessToken || state.token;
+        localStorage.setItem("sx_tg_token", state.token);
+        state.authenticated = true;
+        showView("app");
+        await loadChats();
+        await loadMedia(false);
+      } catch (err) {
+        toast(err.message, 3500);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btn-verify-pass").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      try {
+        const res = await api("/api/auth/verify-password", {
+          method: "POST",
+          body: JSON.stringify({ password: document.getElementById("tg-pass").value })
+        });
+        state.token = res.accessToken || state.token;
+        localStorage.setItem("sx_tg_token", state.token);
+        state.authenticated = true;
+        showView("app");
+        await loadChats();
+        await loadMedia(false);
+      } catch (err) {
+        toast(err.message, 3500);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      try {
+        await api("/api/auth/logout", { method: "POST" });
+      } catch (ignored) {
+      }
+      state.authenticated = false;
+      state.items = [];
+      state.token = "";
+      localStorage.removeItem("sx_tg_token");
+      document.getElementById("step-phone").style.display = "block";
+      document.getElementById("step-code").style.display = "none";
+      document.getElementById("step-pass").style.display = "none";
+      boot();
+    });
+
+    document.getElementById("chat-select").addEventListener("change", (e) => {
+      state.chatId = e.target.value;
+      loadMedia(false);
+    });
+
+    document.getElementById("btn-refresh").addEventListener("click", async () => {
+      await loadChats();
+      await loadMedia(false);
+    });
+
+    document.getElementById("btn-play-all").addEventListener("click", () => playAt(0));
+    document.getElementById("btn-more").addEventListener("click", () => loadMedia(true));
+
+    document.querySelectorAll(".seg button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".seg button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.kind = btn.dataset.kind;
+        loadMedia(false);
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", () => {
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => loadMedia(false), 320);
+    });
+
+    boot();
+  </script>
+</body>
+</html>

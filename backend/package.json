@@ -1,0 +1,17 @@
+{
+  "name": "streamx-backend",
+  "version": "1.7.0",
+  "private": true,
+  "description": "Local Termux Telegram MTProto streaming backend for StreamX Android app",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "big-integer": "^1.6.52",
+    "telegram": "^2.26.22"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

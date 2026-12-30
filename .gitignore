@@ -24,3 +24,6 @@ verify_jadx/
 .idea/
 .gradle/
 local.properties
+
+# Packaged archives
+*.zip
