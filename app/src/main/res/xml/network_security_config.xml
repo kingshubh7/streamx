@@ -6,29 +6,54 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
-    <!-- Enforce HTTPS for major OTT sites loaded in MusicWebActivity -->
+    <!-- Enforce HTTPS for OTT, streaming, audio story, and music sites loaded in MusicWebActivity -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">netflix.com</domain>
         <domain includeSubdomains="true">primevideo.com</domain>
         <domain includeSubdomains="true">hotstar.com</domain>
-        <domain includeSubdomains="true">jiocinema.com</domain>
+        <domain includeSubdomains="true">hbomax.com</domain>
+        <domain includeSubdomains="true">tv.apple.com</domain>
+        <domain includeSubdomains="true">pluto.tv</domain>
+        <domain includeSubdomains="true">tubitv.com</domain>
+        <domain includeSubdomains="true">plex.tv</domain>
+        <domain includeSubdomains="true">roku.com</domain>
+        <domain includeSubdomains="true">paramountplus.com</domain>
+        <domain includeSubdomains="true">peacocktv.com</domain>
         <domain includeSubdomains="true">zee5.com</domain>
         <domain includeSubdomains="true">sonyliv.com</domain>
+        <domain includeSubdomains="true">mxplayer.in</domain>
+        <domain includeSubdomains="true">crunchyroll.com</domain>
+        <domain includeSubdomains="true">mubi.com</domain>
         <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="true">twitch.tv</domain>
+        <domain includeSubdomains="true">kick.com</domain>
+        <domain includeSubdomains="true">sunnxt.com</domain>
+        <domain includeSubdomains="true">aha.video</domain>
         <domain includeSubdomains="true">spotify.com</domain>
+        <domain includeSubdomains="true">pocketfm.com</domain>
+        <domain includeSubdomains="true">kukufm.com</domain>
+        <domain includeSubdomains="true">audible.in</domain>
+        <domain includeSubdomains="true">pratilipifm.com</domain>
+        <domain includeSubdomains="true">headfone.co.in</domain>
+        <domain includeSubdomains="true">storytel.com</domain>
         <domain includeSubdomains="true">jiosaavn.com</domain>
         <domain includeSubdomains="true">gaana.com</domain>
         <domain includeSubdomains="true">music.apple.com</domain>
         <domain includeSubdomains="true">music.amazon.in</domain>
         <domain includeSubdomains="true">soundcloud.com</domain>
+        <domain includeSubdomains="true">suno.com</domain>
+        <domain includeSubdomains="true">hungama.com</domain>
         <domain includeSubdomains="true">deezer.com</domain>
         <domain includeSubdomains="true">tidal.com</domain>
+        <domain includeSubdomains="true">anghami.com</domain>
         <domain includeSubdomains="true">bandcamp.com</domain>
         <domain includeSubdomains="true">audiomack.com</domain>
         <domain includeSubdomains="true">mixcloud.com</domain>
+        <domain includeSubdomains="true">iheart.com</domain>
         <domain includeSubdomains="true">pocketcasts.com</domain>
         <domain includeSubdomains="true">tunein.com</domain>
         <domain includeSubdomains="true">radio.garden</domain>
+        <domain includeSubdomains="true">last.fm</domain>
         <domain includeSubdomains="true">qobuz.com</domain>
         <domain includeSubdomains="true">archive.org</domain>
     </domain-config>

@@ -6,7 +6,7 @@ ANDROID_JAR="${ANDROID_JAR:-$PROJ/sdk/android.jar}"
 KEYSTORE="${KEYSTORE:-$PROJ/streamx-dev.jks}"
 KS_ALIAS="${KS_ALIAS:-streamx}"
 ORIG_APK="${ORIG_APK:-$PROJ/orig/streamx.apk}"
-OUT_APK="${OUT_APK:-$PROJ/StreamX-v1.9.4-hardened.apk}"
+OUT_APK="${OUT_APK:-$PROJ/StreamX-v2.0-hardened.apk}"
 BUILD_DIR="$PROJ/build"
 APKTOOL_OUT="$PROJ/apktool_out"
 
@@ -49,8 +49,8 @@ python3 - "$BUILD_DIR/stage/apktool.yml" <<'PYEOF'
 import sys, re
 p = sys.argv[1]
 txt = open(p, "r", encoding="utf-8").read()
-txt = re.sub(r'versionCode:\s*\d+', 'versionCode: 14', txt)
-txt = re.sub(r'versionName:\s*\S+', 'versionName: 1.9.4', txt)
+txt = re.sub(r'versionCode:\s*\d+', 'versionCode: 15', txt)
+txt = re.sub(r'versionName:\s*\S+', 'versionName: 2.0', txt)
 open(p, "w", encoding="utf-8").write(txt)
 PYEOF
 
@@ -58,6 +58,7 @@ cp "$PROJ/app/src/main/AndroidManifest.xml" "$BUILD_DIR/stage/AndroidManifest.xm
 cp -r "$PROJ/app/src/main/res" "$BUILD_DIR/stage/res"
 cp -r "$APKTOOL_OUT/lib" "$BUILD_DIR/stage/lib"
 cp -r "$APKTOOL_OUT/assets" "$BUILD_DIR/stage/assets"
+rm -rf "$BUILD_DIR/stage/assets/ott" "$BUILD_DIR/stage/assets/music"
 cp -r "$PROJ/app/src/main/assets/"* "$BUILD_DIR/stage/assets/"
 cp -r "$APKTOOL_OUT/smali" "$BUILD_DIR/stage/smali"
 rm -rf "$BUILD_DIR/stage/smali/com/antigem/streamx"

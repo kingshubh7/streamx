@@ -107,7 +107,10 @@ public class MusicWebActivity extends Activity {
                 "desktop",
                 homeUrl.contains("spotify.com")
                         || homeUrl.contains("netflix.com")
-                        || homeUrl.contains("primevideo.com"));
+                        || homeUrl.contains("primevideo.com")
+                        || homeUrl.contains("hbomax.com")
+                        || homeUrl.contains("paramountplus.com")
+                        || homeUrl.contains("peacocktv.com"));
 
         rootFrame = new FrameLayout(this);
         rootFrame.setBackgroundColor(-16447990);

@@ -1424,7 +1424,7 @@
     <!-- Sub-pane 2: Music & Radio Streaming Platforms -->
     <div id="disc-pane-music" style="display:none;">
       <div class="panel" style="font-size:11.3px;color:var(--muted);line-height:1.45;padding:9px 12px;margin-bottom:10px;">
-        Sabhi music, radio &amp; podcast platforms <b>StreamX ke andar hi</b> khulte hain (<b>🎧 Background Audio</b> aur <b>PC/Mob</b> toggle ke saath). Official app ke liye <b>↗</b> dabayein.
+        Sabhi music, audio stories, audiobooks, radio &amp; podcast platforms <b>StreamX ke andar hi</b> khulte hain (<b>🎧 Background Audio</b> aur <b>PC/Mob</b> toggle ke saath). Official app ke liye <b>↗</b> dabayein.
       </div>
       <div class="ott-grid" id="music-plat-grid"></div>
 
@@ -1666,7 +1666,7 @@
       jfTimer: null,
       jfReqSeq: 0,
       jfSeriesName: '',
-      appVersion: '1.9.4'
+      appVersion: '2.0'
     };
 
     function esc(s) {
@@ -2750,32 +2750,50 @@
     const OTT_PLATFORMS = [
       { name: 'Netflix', abbr: 'N', logo: 'ott/netflix.png', url: 'https://www.netflix.com/in/', pkg: 'com.netflix.mediaclient', grad: 'linear-gradient(135deg,#e50914,#7f1d1d)', tint: 'rgba(229,9,20,0.16)', border: 'rgba(229,9,20,0.38)', sub: 'Movies & Series' },
       { name: 'Prime Video', abbr: 'PV', logo: 'ott/primevideo.png', url: 'https://www.primevideo.com/', pkg: 'com.amazon.avod.thirdpartyclient', grad: 'linear-gradient(135deg,#00a8e1,#0369a1)', tint: 'rgba(0,168,225,0.15)', border: 'rgba(0,168,225,0.36)', sub: 'Amazon Originals' },
-      { name: 'JioHotstar', abbr: 'JH', logo: 'ott/jiohotstar.png', url: 'https://www.hotstar.com/in', pkg: 'in.startv.hotstar', grad: 'linear-gradient(135deg,#0b5cff,#1d4ed8)', tint: 'rgba(11,92,255,0.16)', border: 'rgba(59,130,246,0.38)', sub: 'Sports, Live & Shows' },
-      { name: 'JioCinema', abbr: 'JC', logo: 'ott/jiocinema.png', url: 'https://www.jiocinema.com/', pkg: 'com.jio.media.ondemand', grad: 'linear-gradient(135deg,#ec4899,#9d174d)', tint: 'rgba(236,72,153,0.16)', border: 'rgba(236,72,153,0.36)', sub: 'Movies & Hindi' },
-      { name: 'Zee5', abbr: 'Z5', logo: 'ott/zee5.png', url: 'https://www.zee5.com/', pkg: 'com.graymatrix.did', grad: 'linear-gradient(135deg,#8b5cf6,#4c1d95)', tint: 'rgba(139,92,246,0.17)', border: 'rgba(139,92,246,0.38)', sub: 'TV, Movies & Originals' },
-      { name: 'Sony LIV', abbr: 'SL', logo: 'ott/sonyliv.png', url: 'https://www.sonyliv.com/', pkg: 'com.sonyliv', grad: 'linear-gradient(135deg,#f59e0b,#db2777)', tint: 'rgba(245,158,11,0.15)', border: 'rgba(245,158,11,0.36)', sub: 'Live Sports & Drama' },
+      { name: 'JioHotstar', abbr: 'JH', logo: 'ott/jiohotstar.png', url: 'https://www.hotstar.com/in', pkg: 'in.startv.hotstar', grad: 'linear-gradient(135deg,#0b5cff,#1d4ed8)', tint: 'rgba(11,92,255,0.16)', border: 'rgba(59,130,246,0.38)', sub: 'Sports, Live & JioCinema' },
+      { name: 'HBO Max', abbr: 'HB', logo: 'ott/hbomax.svg', url: 'https://www.hbomax.com/', pkg: 'com.wbd.stream', grad: 'linear-gradient(135deg,#6d28d9,#1e1b4b)', tint: 'rgba(109,40,217,0.17)', border: 'rgba(139,92,246,0.40)', sub: 'HBO & Movies' },
+      { name: 'Apple TV+', abbr: 'TV', logo: 'ott/appletv.svg', url: 'https://tv.apple.com/', pkg: 'com.apple.atve.androidtv.appletv', grad: 'linear-gradient(135deg,#334155,#0f172a)', tint: 'rgba(148,163,184,0.15)', border: 'rgba(148,163,184,0.34)', sub: 'Apple Originals' },
+      { name: 'Pluto TV', abbr: 'PL', logo: 'ott/plutotv.png', url: 'https://pluto.tv/', pkg: 'tv.pluto.android', grad: 'linear-gradient(135deg,#facc15,#a16207)', tint: 'rgba(250,204,21,0.15)', border: 'rgba(250,204,21,0.36)', sub: 'Free Live TV' },
+      { name: 'Tubi', abbr: 'TB', logo: 'ott/tubi.svg', url: 'https://tubitv.com/', pkg: 'com.tubitv', grad: 'linear-gradient(135deg,#fa5000,#7c2d12)', tint: 'rgba(250,80,0,0.16)', border: 'rgba(250,80,0,0.38)', sub: 'Free Movies & TV' },
+      { name: 'Plex', abbr: 'PX', logo: 'ott/plex.svg', url: 'https://watch.plex.tv/', pkg: 'com.plexapp.android', grad: 'linear-gradient(135deg,#e5a00d,#78350f)', tint: 'rgba(229,160,13,0.15)', border: 'rgba(229,160,13,0.36)', sub: 'Free TV & Movies' },
+      { name: 'Roku Channel', abbr: 'RK', logo: 'ott/rokuchannel.svg', url: 'https://therokuchannel.roku.com/', pkg: 'com.roku.trc', grad: 'linear-gradient(135deg,#662d91,#3b0764)', tint: 'rgba(147,51,234,0.16)', border: 'rgba(147,51,234,0.36)', sub: 'Free Streaming' },
+      { name: 'Paramount+', abbr: 'P+', logo: 'ott/paramountplus.svg', url: 'https://www.paramountplus.com/', pkg: 'com.cbs.app', grad: 'linear-gradient(135deg,#0064ff,#1e3a8a)', tint: 'rgba(0,100,255,0.16)', border: 'rgba(59,130,246,0.38)', sub: 'Movies & Series' },
+      { name: 'Peacock', abbr: 'PK', logo: 'ott/peacock.png', url: 'https://www.peacocktv.com/', pkg: 'com.peacocktv.peacockandroid', grad: 'linear-gradient(135deg,#1f2937,#030712)', tint: 'rgba(100,116,139,0.15)', border: 'rgba(148,163,184,0.34)', sub: 'TV & Live Sports' },
+      { name: 'Zee5', abbr: 'Z5', logo: 'ott/zee5.png', url: 'https://www.zee5.com/', pkg: 'com.graymatrix.did', grad: 'linear-gradient(135deg,#8b5cf6,#4c1d95)', tint: 'rgba(139,92,246,0.17)', border: 'rgba(139,92,246,0.38)', sub: 'TV & Originals' },
+      { name: 'Sony LIV', abbr: 'SL', logo: 'ott/sonyliv.png', url: 'https://www.sonyliv.com/', pkg: 'com.sonyliv', grad: 'linear-gradient(135deg,#f59e0b,#db2777)', tint: 'rgba(245,158,11,0.15)', border: 'rgba(245,158,11,0.36)', sub: 'Sports & Drama' },
       { name: 'MX Player', abbr: 'MX', logo: 'ott/mxplayer.svg', url: 'https://www.mxplayer.in/', pkg: 'com.mxtech.videoplayer.ad', grad: 'linear-gradient(135deg,#38bdf8,#0284c7)', tint: 'rgba(56,189,248,0.14)', border: 'rgba(56,189,248,0.34)', sub: 'Free Web Series' },
-      { name: 'YouTube', abbr: 'YT', logo: 'ott/youtube.png', url: 'https://m.youtube.com/', pkg: 'com.google.android.youtube', grad: 'linear-gradient(135deg,#ef4444,#991b1b)', tint: 'rgba(239,68,68,0.15)', border: 'rgba(239,68,68,0.36)', sub: 'Videos & Live' },
-      { name: 'Airtel Xstream', abbr: 'AX', logo: 'ott/airtelxstream.png', url: 'https://www.airtelxstream.in/', pkg: 'tv.accedo.airtel.wynk', grad: 'linear-gradient(135deg,#f43f5e,#881337)', tint: 'rgba(244,63,94,0.14)', border: 'rgba(244,63,94,0.34)', sub: 'Xstream Play OTT' },
-      { name: 'Sun NXT', abbr: 'SN', logo: 'ott/sunnxt.svg', url: 'https://www.sunnxt.com/', pkg: 'com.suntv.sunnxt', grad: 'linear-gradient(135deg,#f97316,#b45309)', tint: 'rgba(249,115,22,0.14)', border: 'rgba(249,115,22,0.34)', sub: 'South Movies & TV' },
       { name: 'Crunchyroll', abbr: 'CR', logo: 'ott/crunchyroll.png', url: 'https://www.crunchyroll.com/', pkg: 'com.crunchyroll.crunchyroid', grad: 'linear-gradient(135deg,#fb923c,#c2410c)', tint: 'rgba(251,146,60,0.15)', border: 'rgba(251,146,60,0.35)', sub: 'Anime Streaming' },
-      { name: 'Discovery+', abbr: 'D+', logo: 'ott/discoveryplus.svg', url: 'https://www.discoveryplus.in/', pkg: 'com.discovery.discoveryplus.mobile', grad: 'linear-gradient(135deg,#6366f1,#312e81)', tint: 'rgba(99,102,241,0.16)', border: 'rgba(99,102,241,0.36)', sub: 'Documentaries' }
+      { name: 'MUBI', abbr: 'MB', logo: 'ott/mubi.svg', url: 'https://mubi.com/', pkg: 'com.mubi', grad: 'linear-gradient(135deg,#0f172a,#1e293b)', tint: 'rgba(148,163,184,0.14)', border: 'rgba(148,163,184,0.34)', sub: 'Curated Cinema' },
+      { name: 'YouTube', abbr: 'YT', logo: 'ott/youtube.png', url: 'https://m.youtube.com/', pkg: 'com.google.android.youtube', grad: 'linear-gradient(135deg,#ef4444,#991b1b)', tint: 'rgba(239,68,68,0.15)', border: 'rgba(239,68,68,0.36)', sub: 'Videos & Live' },
+      { name: 'Twitch', abbr: 'TW', logo: 'ott/twitch.svg', url: 'https://www.twitch.tv/', pkg: 'tv.twitch.android.app', grad: 'linear-gradient(135deg,#9146ff,#581c87)', tint: 'rgba(145,70,255,0.16)', border: 'rgba(145,70,255,0.38)', sub: 'Live Streams' },
+      { name: 'Kick', abbr: 'KK', logo: 'ott/kick.svg', url: 'https://kick.com/', pkg: 'com.kick.mobile', grad: 'linear-gradient(135deg,#53fc18,#15803d)', tint: 'rgba(83,252,24,0.13)', border: 'rgba(83,252,24,0.34)', sub: 'Live Streaming' },
+      { name: 'Sun NXT', abbr: 'SN', logo: 'ott/sunnxt.svg', url: 'https://www.sunnxt.com/', pkg: 'com.suntv.sunnxt', grad: 'linear-gradient(135deg,#f97316,#b45309)', tint: 'rgba(249,115,22,0.14)', border: 'rgba(249,115,22,0.34)', sub: 'South Movies & TV' },
+      { name: 'AHA', abbr: 'AH', logo: 'ott/aha.svg', url: 'https://www.aha.video/', pkg: 'ahaflix.tv', grad: 'linear-gradient(135deg,#ff6b00,#9a3412)', tint: 'rgba(255,107,0,0.15)', border: 'rgba(255,107,0,0.36)', sub: 'Telugu & Tamil' }
     ];
 
     const MUSIC_PLATFORMS = [
       { name: 'YouTube Music', abbr: 'YM', logo: 'music/youtubemusic.png', url: 'https://music.youtube.com/', pkg: 'com.google.android.apps.youtube.music', grad: 'linear-gradient(135deg,#ff0033,#7f1d1d)', tint: 'rgba(255,0,51,0.16)', border: 'rgba(255,0,51,0.38)' },
       { name: 'Spotify', abbr: 'SP', logo: 'music/spotify.svg', url: 'https://open.spotify.com/', pkg: 'com.spotify.music', grad: 'linear-gradient(135deg,#1db954,#065f46)', tint: 'rgba(29,185,84,0.16)', border: 'rgba(29,185,84,0.38)' },
+      { name: 'Pocket FM', abbr: 'PF', logo: 'music/pocketfm.svg', url: 'https://pocketfm.com/', pkg: 'com.radio.pocketfm', grad: 'linear-gradient(135deg,#e51a4d,#881337)', tint: 'rgba(229,26,77,0.16)', border: 'rgba(229,26,77,0.38)' },
+      { name: 'Kuku FM', abbr: 'KF', logo: 'music/kukufm.png', url: 'https://kukufm.com/', pkg: 'com.vlv.aravali', grad: 'linear-gradient(135deg,#ef4444,#7f1d1d)', tint: 'rgba(239,68,68,0.15)', border: 'rgba(239,68,68,0.36)' },
+      { name: 'Audible', abbr: 'AB', logo: 'music/audible.svg', url: 'https://www.audible.in/', pkg: 'com.audible.application', grad: 'linear-gradient(135deg,#f7991c,#9a3412)', tint: 'rgba(247,153,28,0.16)', border: 'rgba(247,153,28,0.38)' },
+      { name: 'Pratilipi FM', abbr: 'PR', logo: 'music/pratilipifm.png', url: 'https://www.pratilipifm.com/', pkg: 'com.pratilipi.android.pratilipifm', grad: 'linear-gradient(135deg,#e11d48,#881337)', tint: 'rgba(225,29,72,0.15)', border: 'rgba(225,29,72,0.36)' },
+      { name: 'Headfone', abbr: 'HF', logo: 'music/headfone.png', url: 'https://headfone.co.in/', pkg: 'com.headfone.www.headfone', grad: 'linear-gradient(135deg,#f97316,#9a3412)', tint: 'rgba(249,115,22,0.15)', border: 'rgba(249,115,22,0.36)' },
+      { name: 'Storytel', abbr: 'ST', logo: 'music/storytel.png', url: 'https://www.storytel.com/in/', pkg: 'grit.storytel.app', grad: 'linear-gradient(135deg,#ff501c,#9a3412)', tint: 'rgba(255,80,28,0.15)', border: 'rgba(255,80,28,0.36)' },
       { name: 'JioSaavn', abbr: 'JS', logo: 'music/jiosaavn.png', url: 'https://www.jiosaavn.com/', pkg: 'com.jio.media.jiobeats', grad: 'linear-gradient(135deg,#2bc5b4,#0f766e)', tint: 'rgba(43,197,180,0.15)', border: 'rgba(43,197,180,0.36)' },
       { name: 'Gaana', abbr: 'GA', logo: 'music/gaana.png', url: 'https://gaana.com/', pkg: 'com.gaana', grad: 'linear-gradient(135deg,#e72c30,#991b1b)', tint: 'rgba(231,44,48,0.15)', border: 'rgba(231,44,48,0.36)' },
       { name: 'Apple Music', abbr: 'AM', logo: 'music/applemusic.png', url: 'https://music.apple.com/', pkg: 'com.apple.android.music', grad: 'linear-gradient(135deg,#fc3c44,#be123c)', tint: 'rgba(252,60,68,0.16)', border: 'rgba(252,60,68,0.38)' },
       { name: 'Amazon Music', abbr: 'AZ', logo: 'music/amazonmusic.png', url: 'https://music.amazon.in/', pkg: 'com.amazon.mp3', grad: 'linear-gradient(135deg,#00a8e1,#1e3a8a)', tint: 'rgba(0,168,225,0.15)', border: 'rgba(0,168,225,0.36)' },
       { name: 'SoundCloud', abbr: 'SC', logo: 'music/soundcloud.png', url: 'https://soundcloud.com/', pkg: 'com.soundcloud.android', grad: 'linear-gradient(135deg,#ff5500,#b45309)', tint: 'rgba(255,85,0,0.15)', border: 'rgba(255,85,0,0.36)' },
+      { name: 'Suno', abbr: 'SU', logo: 'music/suno.svg', url: 'https://suno.com/', pkg: 'com.suno.android', grad: 'linear-gradient(135deg,#f43f5e,#581c87)', tint: 'rgba(244,63,94,0.15)', border: 'rgba(244,63,94,0.36)' },
       { name: 'Hungama', abbr: 'HM', logo: 'music/hungama.svg', url: 'https://www.hungama.com/music/', pkg: 'com.hungama.myplay.activity', grad: 'linear-gradient(135deg,#a855f7,#4c1d95)', tint: 'rgba(168,85,247,0.16)', border: 'rgba(168,85,247,0.36)' },
       { name: 'Deezer', abbr: 'DZ', logo: 'music/deezer.svg', url: 'https://www.deezer.com/', pkg: 'deezer.android.app', grad: 'linear-gradient(135deg,#a238ff,#6d28d9)', tint: 'rgba(162,56,255,0.16)', border: 'rgba(162,56,255,0.36)' },
       { name: 'TIDAL', abbr: 'TD', logo: 'music/tidal.svg', url: 'https://listen.tidal.com/', pkg: 'com.aspiro.tidal', grad: 'linear-gradient(135deg,#334155,#0f172a)', tint: 'rgba(148,163,184,0.14)', border: 'rgba(148,163,184,0.32)' },
+      { name: 'Anghami', abbr: 'AG', logo: 'music/anghami.png', url: 'https://play.anghami.com/', pkg: 'com.anghami', grad: 'linear-gradient(135deg,#c026d3,#4c1d95)', tint: 'rgba(192,38,211,0.15)', border: 'rgba(192,38,211,0.36)' },
       { name: 'Bandcamp', abbr: 'BC', logo: 'music/bandcamp.svg', url: 'https://bandcamp.com/', pkg: 'com.bandcamp.android', grad: 'linear-gradient(135deg,#1da0c3,#0e7490)', tint: 'rgba(29,160,195,0.15)', border: 'rgba(29,160,195,0.34)' },
       { name: 'Audiomack', abbr: 'AU', logo: 'music/audiomack.png', url: 'https://audiomack.com/', pkg: 'com.audiomack', grad: 'linear-gradient(135deg,#ffa200,#92400e)', tint: 'rgba(255,162,0,0.15)', border: 'rgba(255,162,0,0.36)' },
       { name: 'Mixcloud', abbr: 'MX', logo: 'music/mixcloud.png', url: 'https://www.mixcloud.com/', pkg: 'com.mixcloud.player', grad: 'linear-gradient(135deg,#52aad8,#1d4ed8)', tint: 'rgba(82,170,216,0.15)', border: 'rgba(82,170,216,0.34)' },
+      { name: 'iHeartRadio', abbr: 'IH', logo: 'music/iheartradio.svg', url: 'https://www.iheart.com/', pkg: 'com.clearchannel.iheartradio.controller', grad: 'linear-gradient(135deg,#c6002b,#7f1d1d)', tint: 'rgba(198,0,43,0.16)', border: 'rgba(198,0,43,0.38)' },
       { name: 'Pocket Casts', abbr: 'PC', logo: 'music/pocketcasts.png', url: 'https://play.pocketcasts.com/', pkg: 'au.com.shiftyjelly.pocketcasts', grad: 'linear-gradient(135deg,#f43e37,#991b1b)', tint: 'rgba(244,62,55,0.14)', border: 'rgba(244,62,55,0.34)' },
       { name: 'TuneIn Radio', abbr: 'TI', logo: 'music/tunein.png', url: 'https://tunein.com/', pkg: 'tunein.player', grad: 'linear-gradient(135deg,#14d8cc,#0f766e)', tint: 'rgba(20,216,204,0.15)', border: 'rgba(20,216,204,0.36)' },
       { name: 'Radio Garden', abbr: 'RG', logo: 'music/radiogarden.png', url: 'https://radio.garden/', pkg: 'com.jonathanpuckey.radiogarden', grad: 'linear-gradient(135deg,#22c55e,#15803d)', tint: 'rgba(34,197,94,0.15)', border: 'rgba(34,197,94,0.36)' },
