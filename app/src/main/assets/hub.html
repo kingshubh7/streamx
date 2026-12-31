@@ -1666,7 +1666,7 @@
       jfTimer: null,
       jfReqSeq: 0,
       jfSeriesName: '',
-      appVersion: '2.1'
+      appVersion: '2.1.1'
     };
 
     function esc(s) {
@@ -1806,10 +1806,8 @@
       refreshSnapshot(true);
       if (state.tab === 'local') {
         if (state.localMode === 'music') {
-          if (hasBridge() && window.AndroidBridge.hasAudioPermission && window.AndroidBridge.hasAudioPermission()) {
-            scanAudio();
-          }
-        } else if (state.hasStoragePerm) {
+          scanAudio();
+        } else {
           scanLocal();
         }
       }
@@ -2688,6 +2686,13 @@
 
     function scanAudio() {
       if (hasBridge() && window.AndroidBridge.scanLocalAudio) {
+        if (window.AndroidBridge.hasAudioPermission && !window.AndroidBridge.hasAudioPermission()) {
+          document.getElementById('audio-perm-box').style.display = 'block';
+          document.getElementById('audio-workspace').style.display = 'none';
+          return;
+        }
+        document.getElementById('audio-perm-box').style.display = 'none';
+        document.getElementById('audio-workspace').style.display = 'block';
         window.AndroidBridge.scanLocalAudio();
       } else {
         document.getElementById('audio-list').innerHTML = '<div class="empty"><strong>No Audio Bridge</strong>Install StreamX APK to scan phone music.</div>';

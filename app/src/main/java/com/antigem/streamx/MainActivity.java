@@ -7,6 +7,7 @@ import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.database.Cursor;
+import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -19,7 +20,9 @@ import android.view.ViewParent;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebBackForwardList;
 import android.webkit.WebChromeClient;
+import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -161,6 +164,24 @@ public class MainActivity extends Activity {
                     }
                 }
                 return false;
+            }
+
+            @Override
+            public void onPageStarted(WebView view, String url, Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                syncPageState(url, true);
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                syncPageState(url, false);
+            }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                super.doUpdateVisitedHistory(view, url, isReload);
+                syncPageState(url, !isReload);
             }
         });
 
@@ -418,12 +439,39 @@ public class MainActivity extends Activity {
         return SecurityStore.isHttpOrHttps(candidate) ? candidate : DEFAULT_SERVER_URL;
     }
 
-    private void loadHub() {
-        if (web != null) {
+    private void syncPageState(String url, boolean allowOverrideOffline) {
+        if (url == null || url.isEmpty()) {
+            return;
+        }
+        if (url.startsWith(HUB_ASSET_URL)) {
             showingHub = true;
             showingOffline = false;
             showingTelegram = false;
-            updateHubPill();
+        } else if (url.startsWith(OFFLINE_ASSET_URL)) {
+            showingHub = false;
+            showingOffline = true;
+            showingTelegram = false;
+        } else if (SecurityStore.isSameOrigin(url, getSavedServerUrl())) {
+            if (!allowOverrideOffline && showingOffline) {
+                return;
+            }
+            showingHub = false;
+            showingOffline = false;
+            showingTelegram = true;
+        } else {
+            if (!allowOverrideOffline && showingOffline) {
+                return;
+            }
+            showingHub = false;
+            showingOffline = false;
+            showingTelegram = false;
+        }
+        updateHubPill();
+    }
+
+    private void loadHub() {
+        if (web != null) {
+            syncPageState(HUB_ASSET_URL, true);
             web.loadUrl(HUB_ASSET_URL);
         }
     }
@@ -434,10 +482,7 @@ public class MainActivity extends Activity {
             if (!SecurityStore.isHttpOrHttps(url)) {
                 url = DEFAULT_SERVER_URL;
             }
-            showingHub = false;
-            showingOffline = false;
-            showingTelegram = true;
-            updateHubPill();
+            syncPageState(url, true);
             web.loadUrl(url);
         }
     }
@@ -713,7 +758,20 @@ public class MainActivity extends Activity {
         }
         if (showingTelegram) {
             if (web != null && web.canGoBack()) {
+                String prevUrl = null;
+                try {
+                    WebBackForwardList list = web.copyBackForwardList();
+                    int idx = list != null ? list.getCurrentIndex() : -1;
+                    WebHistoryItem prevItem = idx > 0 ? list.getItemAtIndex(idx - 1) : null;
+                    if (prevItem != null) {
+                        prevUrl = prevItem.getUrl();
+                    }
+                } catch (Throwable ignored) {
+                }
                 web.goBack();
+                if (prevUrl != null) {
+                    syncPageState(prevUrl, true);
+                }
             } else {
                 loadHub();
             }
@@ -1226,6 +1284,7 @@ public class MainActivity extends Activity {
                         intent.putExtra(
                                 "desktop",
                                 target.contains("spotify.com")
+                                        || target.contains("audible.in")
                                         || target.contains("netflix.com")
                                         || target.contains("primevideo.com"));
                         startActivity(intent);
