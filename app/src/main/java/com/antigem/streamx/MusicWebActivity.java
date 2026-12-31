@@ -106,11 +106,9 @@ public class MusicWebActivity extends Activity {
         desktopMode = intent.getBooleanExtra(
                 "desktop",
                 homeUrl.contains("spotify.com")
+                        || homeUrl.contains("audible.in")
                         || homeUrl.contains("netflix.com")
-                        || homeUrl.contains("primevideo.com")
-                        || homeUrl.contains("hbomax.com")
-                        || homeUrl.contains("paramountplus.com")
-                        || homeUrl.contains("peacocktv.com"));
+                        || homeUrl.contains("primevideo.com"));
 
         rootFrame = new FrameLayout(this);
         rootFrame.setBackgroundColor(-16447990);

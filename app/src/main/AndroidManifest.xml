@@ -14,27 +14,15 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
     <uses-permission android:maxSdkVersion="32" android:name="android.permission.READ_EXTERNAL_STORAGE"/>
     <queries>
-        <package android:name="com.netflix.mediaclient"/>
-        <package android:name="com.amazon.avod.thirdpartyclient"/>
-        <package android:name="in.startv.hotstar"/>
-        <package android:name="com.wbd.stream"/>
-        <package android:name="com.apple.atve.androidtv.appletv"/>
+        <package android:name="com.google.android.youtube"/>
+        <package android:name="com.mxtech.videoplayer.ad"/>
+        <package android:name="com.dailymotion.dailymotion"/>
         <package android:name="tv.pluto.android"/>
         <package android:name="com.tubitv"/>
         <package android:name="com.plexapp.android"/>
         <package android:name="com.roku.trc"/>
-        <package android:name="com.cbs.app"/>
-        <package android:name="com.peacocktv.peacockandroid"/>
-        <package android:name="com.graymatrix.did"/>
-        <package android:name="com.sonyliv"/>
-        <package android:name="com.mxtech.videoplayer.ad"/>
-        <package android:name="com.crunchyroll.crunchyroid"/>
-        <package android:name="com.mubi"/>
-        <package android:name="com.google.android.youtube"/>
         <package android:name="tv.twitch.android.app"/>
         <package android:name="com.kick.mobile"/>
-        <package android:name="com.suntv.sunnxt"/>
-        <package android:name="ahaflix.tv"/>
         <package android:name="com.google.android.apps.youtube.music"/>
         <package android:name="com.spotify.music"/>
         <package android:name="com.radio.pocketfm"/>
@@ -42,16 +30,11 @@
         <package android:name="com.audible.application"/>
         <package android:name="com.pratilipi.android.pratilipifm"/>
         <package android:name="com.headfone.www.headfone"/>
-        <package android:name="grit.storytel.app"/>
         <package android:name="com.jio.media.jiobeats"/>
         <package android:name="com.gaana"/>
-        <package android:name="com.apple.android.music"/>
-        <package android:name="com.amazon.mp3"/>
         <package android:name="com.soundcloud.android"/>
         <package android:name="com.suno.android"/>
         <package android:name="com.hungama.myplay.activity"/>
-        <package android:name="deezer.android.app"/>
-        <package android:name="com.aspiro.tidal"/>
         <package android:name="com.anghami"/>
         <package android:name="com.bandcamp.android"/>
         <package android:name="com.audiomack"/>
@@ -61,7 +44,6 @@
         <package android:name="tunein.player"/>
         <package android:name="com.jonathanpuckey.radiogarden"/>
         <package android:name="fm.last.android"/>
-        <package android:name="com.qobuz.music"/>
     </queries>
     <application
         android:name=".StreamXApp"
