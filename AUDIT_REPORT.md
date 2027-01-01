@@ -268,3 +268,11 @@ All 25 findings above have been addressed in `app/src/main/` and built into `Str
 - **`[S3]` cleartext note:** `res/xml/network_security_config.xml` enforces HTTPS for major OTT domains and `archive.org`, while keeping HTTP allowed globally for user-configured LAN Jellyfin, Telegram backend, and HTTP IPTV/Xtream providers.
 - **`[U3]` note:** `getFreeTvCategories()` / `queryFreeTv()` remain in `NativeSourcesHelper` and `AndroidBridge` (gated to trusted hub context) in case the Free TV tab is re-enabled later, while the broken `freeTvData` JS handler and dead DOM refs/methods were removed.
 - **Native ABI:** Still `arm64-v8a` only (inherits bundled `libvlc.so` from `orig/streamx.apk`).
+
+---
+
+## Post-`v1.7` Status Note (through `v2.2`)
+
+- **Current build:** `StreamX-v2.2-hardened.apk` (`versionCode 19`, `versionName 2.2`).
+- **Major updates since `v1.7`:** Added Music/Audio Discover lineup with offline logos (pruned to 9 Video + 21 Music/Audio WebView-friendly platforms in `v2.1`), fixed LibVLC `EventListener` crash & switched player to `SurfaceView` + OpenGL ES2 with persistent HW/SW toggle (`v1.9.1`–`v1.9.4`), fixed Back navigation state sync for local permissions & picker (`v2.1.1`), fixed PiP pause and enabled background audio by default (`v2.1.2`), and replaced Hinglish with an English / Hindi language switcher (`v2.2`, `Lang.java`).
+- **Open review item:** `MusicWebActivity.java` still sets `setAcceptThirdPartyCookies(webView, true)` and does **not** implement `shouldInterceptRequest()` ad/tracker filtering (tracked for future design review).

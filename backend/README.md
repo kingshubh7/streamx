@@ -1,6 +1,6 @@
 # StreamX Telegram Backend (Termux Ready)
 
-Fresh Node.js + GramJS (`telegram`) MTProto streaming backend built to match the exact **StreamX v1.7 Android APK** API contract:
+Fresh Node.js + GramJS (`telegram`) MTProto streaming backend built to match the **StreamX `v1.7+` Android APK** API contract (compatible with `v2.2`):
 - Default URL: `http://localhost:3490`
 - `GET /api/health` — status check
 - `GET /api/user/extras?chatId=<id>&kind=<audio|subtitle>` — Telegram audio/subtitle track picker (`x-access-token` or `?token=`)

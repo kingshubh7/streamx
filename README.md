@@ -1,8 +1,27 @@
 # StreamX (`com.antigem.streamx`) — Recovered & Hardened Project
 
-- **Original APK:** `orig/streamx.apk` (`v1.6`, `versionCode 7`, `arm64-v8a`, local-only/gitignored)
-- **Hardened APK:** `StreamX-v1.7-hardened.apk` (`v1.7`, `versionCode 8`, v2+v3 signed, aligned)
+- **Original Base APK:** `orig/streamx.apk` (`v1.6`, `versionCode 7`, `arm64-v8a`, local-only/gitignored)
+- **Latest Hardened APK:** `StreamX-v2.2-hardened.apk` (`v2.2`, `versionCode 19`, v2+v3 signed, aligned)
 - **Full Audit Report:** [AUDIT_REPORT.md](AUDIT_REPORT.md)
+- **Telegram Backend:** [backend/README.md](backend/README.md) (Termux-ready Node.js + GramJS, port `3490`)
+
+## Changelog (`v1.7` → `v2.2`)
+- **`v2.2` (`versionCode 19`):** Removed Hinglish and added a persistent **English / Hindi** language switcher (`Lang.java`) across `hub.html`, `offline.html`, `PlayerActivity`, `MusicWebActivity`, `MainActivity`, `MediaPlaybackService`, and `NativeSourcesHelper`.
+- **`v2.1.2`:** Fixed Picture-in-Picture (PiP) pausing and enabled background audio by default in `MusicWebActivity`.
+- **`v2.1.1`:** Synced Hub / Telegram page state on Back navigation to fix local media permissions and picker issues.
+- **`v2.1`:** Trimmed Discover to WebView-friendly platforms only (**9 Video** and **21 Music/Audio**) with bundled offline logos under `assets/ott/` and `assets/music/`.
+- **`v2.0`:** Refreshed Discover lineup and offline logos (later pruned in `v2.1` for WebView compatibility).
+- **`v1.9.4`:** Added persistent **HW/SW decoder toggle** in the player control bar.
+- **`v1.9.3`:** Forced OpenGL ES2 video output and locked centered original aspect ratio.
+- **`v1.9.2`:** Switched player surface to `SurfaceView` to fix off-center video & scaling.
+- **`v1.9.1`:** Fixed LibVLC `EventListener` `AbstractMethodError` crash.
+- **`v1.9`:** Bundled offline Music platform logos in Discover.
+- **`v1.8`:** Added Music streaming section in Discover and unified the Local tab.
+- **`v1.7` (`versionCode 8`):** Recovered source, full 25-finding audit, and security/crash/playback hardening (details below).
+
+## Discover Platforms (`v2.2` — WebView-Friendly)
+- **Video (9):** YouTube, MX Player, Dailymotion, Pluto TV, Tubi, Plex, Roku Channel, Twitch, Kick
+- **Music & Audio (21):** YouTube Music, Spotify, Pocket FM, Kuku FM, Audible, Pratilipi FM, Headfone, JioSaavn, Gaana, SoundCloud, Suno, Hungama, Anghami, Bandcamp, Audiomack, Mixcloud, iHeartRadio, Pocket Casts, TuneIn Radio, Radio Garden, Last.fm
 
 ## Security, Crash & Playback Fixes Applied in `v1.7`
 
@@ -30,7 +49,7 @@
 - **`NativeSourcesHelper.java`**: Generated persistent per-install random UUID Jellyfin `DeviceId`, sealed `accessToken` via `SecurityStore`, added `try/finally` cleanup & 20 MB response cap, and echoed `parentId`/`query` to prevent stale UI overwrites.
 - **`LocalMediaScanner.java`**: Eliminated N+1 JSON parsing by loading `PlaybackStore.getContinueWatchingMap()` once per video scan; migrated audio folder lookup to `bucket_display_name` / `relative_path` on Android 10+.
 - **`PlaybackStore.java`**: Prevented empty `userAgent`/`referer` strings from wiping previously saved custom stream headers.
-- **`MainActivity.java`**: Replaced `36+` raw `new Thread()` spawns with a bounded 4-thread `ExecutorService` shut down in `onDestroy()`, dynamically read `versionName` (`1.7`), and removed dead `openMusicPanel()`.
+- **`MainActivity.java`**: Replaced `36+` raw `new Thread()` spawns with a bounded 4-thread `ExecutorService` shut down in `onDestroy()`, dynamically read `versionName`, and removed dead `openMusicPanel()`.
 - **`MusicWebActivity.java`**: Gated `VISIBILITY_OVERRIDE_JS` behind `bgPlayEnabled`, called `webView.onPause()` when background audio is off, and detached `webView` before `destroy()`.
 - **`assets/hub.html` & `assets/offline.html`**: Defined `.card` CSS style for Music tracks & Jellyfin episodes, synced version label dynamically from `snap.version`, removed dead `freeTvData` / `#header-dot` / `#qc-*` references, fixed stale Favs list on un-star, added double-tap guard on Archive resolve, lifted 80-group cap, added poster `onerror` fallbacks, and added `hasBridge()` guards.
 
@@ -42,15 +61,19 @@
    ```bash
    KS_PASS='<your-password>' bash build.sh
    ```
-   Produces `StreamX-v1.7-hardened.apk` (v2+v3 signed, MultiDex `classes.dex` + `classes2.dex`, exact `public.xml` IDs preserved).
+   Produces `StreamX-v2.2-hardened.apk` (v2+v3 signed, MultiDex `classes.dex` + `classes2.dex`, exact `public.xml` IDs preserved).
 
-> **Install Note:** `StreamX-v1.7-hardened.apk` is signed with a new dev key, so uninstall the original `v1.6` APK before installing.
-> Prebuilt APK is available on the [GitHub Releases](../../releases) page.
+> **Install Note:** Hardened builds are signed with a dev key, so uninstall the original `v1.6` APK before installing.
+> Prebuilt APKs are available on the [GitHub Releases](../../releases) page.
+
+## Known Gaps / Planned Improvements
+- **In-app WebView Ad Blocker:** `MusicWebActivity.java` does not yet override `shouldInterceptRequest()` or apply ad/tracker filtering (currently relies on each platform's web player as-is).
 
 ## Repository Structure
-- `app/src/main/java/com/antigem/streamx/` — 12 clean Android Java files (`SecurityStore`, `StreamXApp`, `MediaPlaybackService`, `MainActivity`, `PlayerActivity`, `MusicWebActivity`, `IptvHelper`, `NativeSourcesHelper`, `LocalMediaScanner`, `PlaybackStore`, `PlaybackQueue`, `R`)
-- `app/src/main/assets/` — Hardened `hub.html`, `offline.html`, and OTT logo icons
+- `app/src/main/java/com/antigem/streamx/` — 13 clean Android Java files (`SecurityStore`, `StreamXApp`, `MediaPlaybackService`, `Lang`, `MainActivity`, `PlayerActivity`, `MusicWebActivity`, `IptvHelper`, `NativeSourcesHelper`, `LocalMediaScanner`, `PlaybackStore`, `PlaybackQueue`, `R`)
+- `app/src/main/assets/` — Hardened `hub.html`, `offline.html`, and bundled offline logos (`ott/`, `music/`)
 - `app/src/main/res/` & `app/src/main/AndroidManifest.xml` — Vector drawables, layouts, pinned `public.xml`, `network_security_config.xml`, manifest
+- `backend/` — Termux-ready Node.js + GramJS Telegram MTProto streaming server (`port 3490`)
 - `stubs/` — Minimal compile-only `org.videolan.libvlc` API stubs (exact runtime DEX signatures; excluded from `classes2.dex`)
 - `build.sh` — Pure CLI build script (`apktool` + `javac` + `d8` + Python alignment + `apksigner`)
-- `AUDIT_REPORT.md` — Full 25-finding smali-verified audit & v1.7 resolution notes
+- `AUDIT_REPORT.md` — Full 25-finding smali-verified audit, `v1.7` resolution notes & post-`v1.7` update summary
