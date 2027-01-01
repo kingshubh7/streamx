@@ -9,6 +9,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.Rational;
 import android.util.TypedValue;
@@ -33,7 +35,7 @@ import android.widget.Toast;
 public class MusicWebActivity extends Activity {
     private static final String DESKTOP_UA =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
-    private static final String KEY_WEB_BG = "web_bg_play";
+    private static final String KEY_WEB_BG = "web_bg_play_always";
     private static final String MOBILE_UA =
             "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
     private static final String PREFS_WEB = "streamx_web_prefs";
@@ -59,8 +61,27 @@ public class MusicWebActivity extends Activity {
     private String homeUrl = "https://music.youtube.com";
     private String serviceTitle = "StreamX Web";
     private boolean desktopMode = false;
-    private boolean bgPlayEnabled = false;
+    private boolean bgPlayEnabled = true;
     private boolean isInPip = false;
+    private boolean isEnteringPip = false;
+    private final Handler pipHandler = new Handler(Looper.getMainLooper());
+    private final Runnable clearEnteringPipTask = new Runnable() {
+        @Override
+        public void run() {
+            isEnteringPip = false;
+        }
+    };
+
+    private boolean isCurrentlyInPip() {
+        if (isInPip || isEnteringPip) {
+            return true;
+        }
+        try {
+            return Build.VERSION.SDK_INT >= 24 && isInPictureInPictureMode();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
 
     private int dp(int value) {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, getResources().getDisplayMetrics()));
@@ -87,7 +108,7 @@ public class MusicWebActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        bgPlayEnabled = getSharedPreferences(PREFS_WEB, MODE_PRIVATE).getBoolean(KEY_WEB_BG, false);
+        bgPlayEnabled = getSharedPreferences(PREFS_WEB, MODE_PRIVATE).getBoolean(KEY_WEB_BG, true);
         Intent intent = getIntent();
         String urlExtra = intent.getStringExtra("url");
         if (urlExtra != null && !urlExtra.trim().isEmpty()) {
@@ -218,7 +239,7 @@ public class MusicWebActivity extends Activity {
         webView = new WebView(this) {
             @Override
             protected void onWindowVisibilityChanged(int visibility) {
-                if (visibility != View.VISIBLE && bgPlayEnabled) {
+                if (visibility != View.VISIBLE && (bgPlayEnabled || isCurrentlyInPip())) {
                     super.onWindowVisibilityChanged(View.VISIBLE);
                 } else {
                     super.onWindowVisibilityChanged(visibility);
@@ -297,14 +318,25 @@ public class MusicWebActivity extends Activity {
             return;
         }
         try {
+            isEnteringPip = true;
+            pipHandler.removeCallbacks(clearEnteringPipTask);
+            pipHandler.postDelayed(clearEnteringPipTask, 1500L);
             if (topBar != null) {
                 topBar.setVisibility(View.GONE);
             }
             if (progressBar != null) {
                 progressBar.setVisibility(View.GONE);
             }
-            enterPictureInPictureMode(buildPipParams());
+            if (!enterPictureInPictureMode(buildPipParams())) {
+                isEnteringPip = false;
+                pipHandler.removeCallbacks(clearEnteringPipTask);
+                if (topBar != null) {
+                    topBar.setVisibility(View.VISIBLE);
+                }
+            }
         } catch (Throwable ignored) {
+            isEnteringPip = false;
+            pipHandler.removeCallbacks(clearEnteringPipTask);
             if (topBar != null) {
                 topBar.setVisibility(View.VISIBLE);
             }
@@ -316,6 +348,8 @@ public class MusicWebActivity extends Activity {
     public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
         isInPip = isInPictureInPictureMode;
+        isEnteringPip = false;
+        pipHandler.removeCallbacks(clearEnteringPipTask);
         if (topBar != null) {
             topBar.setVisibility(isInPictureInPictureMode ? View.GONE : View.VISIBLE);
         }
@@ -549,7 +583,7 @@ public class MusicWebActivity extends Activity {
             if (webView != null) {
                 if (bgPlayEnabled) {
                     webView.evaluateJavascript(VISIBILITY_OVERRIDE_JS, null);
-                } else if (!isInPip) {
+                } else if (!isCurrentlyInPip()) {
                     webView.onPause();
                 }
             }
@@ -571,6 +605,7 @@ public class MusicWebActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        pipHandler.removeCallbacksAndMessages(null);
         exitCustomFullscreen();
         if (webView != null) {
             try {

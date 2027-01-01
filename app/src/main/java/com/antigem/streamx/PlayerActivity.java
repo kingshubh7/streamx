@@ -87,7 +87,7 @@ public class PlayerActivity extends Activity {
     private static final int GESTURE_SEEK = 1;
     private static final int GESTURE_VOLUME = 3;
     private static final String KEY_AUTO_NEXT = "auto_next";
-    private static final String KEY_BG_PLAY = "bg_play";
+    private static final String KEY_BG_PLAY = "bg_play_always";
     private static final String KEY_SW_DECODE = "sw_decode";
     private static final String KEY_NOTIF_ASKED = "notif_perm_asked";
     private static final float MAX_ZOOM = 3.0f;
@@ -206,6 +206,7 @@ public class PlayerActivity extends Activity {
     private boolean isInPip = false;
     private boolean isEnteringPip = false;
     private boolean shouldResumeAfterPipEnter = false;
+    private boolean wasPlayingBeforePause = false;
     private boolean autoPlayNext = true;
     private boolean showRemainingTime = false;
     private boolean hasEnded = false;
@@ -219,7 +220,7 @@ public class PlayerActivity extends Activity {
     private long currentTimeMs = 0;
     private long resumeTimeMs = 0;
     private boolean isMuted = false;
-    private boolean bgPlayEnabled = false;
+    private boolean bgPlayEnabled = true;
     private boolean useSwDecode = false;
     private float userZoom = MIN_ZOOM;
     private float panX = 0f;
@@ -387,7 +388,7 @@ public class PlayerActivity extends Activity {
         super.onCreate(savedInstanceState);
         SharedPreferences sp = getSharedPreferences(PREFS_PLAYER, MODE_PRIVATE);
         autoPlayNext = sp.getBoolean(KEY_AUTO_NEXT, true);
-        bgPlayEnabled = sp.getBoolean(KEY_BG_PLAY, false);
+        bgPlayEnabled = sp.getBoolean(KEY_BG_PLAY, true);
         useSwDecode = sp.getBoolean(KEY_SW_DECODE, false);
 
         loadFromIntent(getIntent());
@@ -2691,7 +2692,7 @@ public class PlayerActivity extends Activity {
         showHud(bgPlayEnabled ? "🎧 Background Play: ON" : "🎧 Background Play: OFF");
         if (bgPlayEnabled) {
             Toast.makeText(this, "Background play ON: Home dabane par audio chalta rahega", Toast.LENGTH_SHORT).show();
-        } else {
+        } else if (!isCurrentlyInPip()) {
             MediaPlaybackService.stopServiceSafe(this);
         }
     }
@@ -3142,7 +3143,7 @@ public class PlayerActivity extends Activity {
         }
         if (Build.VERSION.SDK_INT >= 31) {
             try {
-                builder.setAutoEnterEnabled(playing && !bgPlayEnabled && !isLocked && currentRenderer == null);
+                builder.setAutoEnterEnabled(playing && !isLocked && currentRenderer == null);
                 builder.setSeamlessResizeEnabled(true);
             } catch (Throwable ignored) {
             }
@@ -3251,7 +3252,7 @@ public class PlayerActivity extends Activity {
                         .build());
                 MediaPlaybackService.setSessionToken(mediaSession.getSessionToken());
             }
-            if (bgPlayEnabled && playing) {
+            if ((bgPlayEnabled || isCurrentlyInPip()) && playing) {
                 MediaPlaybackService.startOrUpdate(this, videoTitle, videoSubtitle, true);
                 return;
             }
@@ -3333,15 +3334,21 @@ public class PlayerActivity extends Activity {
                 hudContainer.setVisibility(View.GONE);
             }
             handler.removeCallbacks(autoHideTask);
-            if (shouldResumeAfterPipEnter && mediaPlayer != null && !mediaPlayer.isPlaying()) {
+            if ((shouldResumeAfterPipEnter || wasPlayingBeforePause)
+                    && mediaPlayer != null && !mediaPlayer.isPlaying()) {
                 try {
                     mediaPlayer.play();
                 } catch (Throwable ignored) {
                 }
             }
+            if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+                MediaPlaybackService.startOrUpdate(this, videoTitle, videoSubtitle, true);
+            }
             shouldResumeAfterPipEnter = false;
+            wasPlayingBeforePause = false;
         } else {
             shouldResumeAfterPipEnter = false;
+            wasPlayingBeforePause = false;
             applyImmersiveUi();
             setControlsVisible(true);
             scheduleAutoHide();
@@ -3356,7 +3363,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onUserLeaveHint() {
         super.onUserLeaveHint();
-        if (!bgPlayEnabled && Build.VERSION.SDK_INT < 31 && Build.VERSION.SDK_INT >= 26
+        if (Build.VERSION.SDK_INT < 31 && Build.VERSION.SDK_INT >= 26
                 && !isInPip && !isEnteringPip && mediaPlayer != null && mediaPlayer.isPlaying()
                 && !isLocked && currentRenderer == null) {
             enterPipMode();
@@ -3379,7 +3386,9 @@ public class PlayerActivity extends Activity {
         super.onPause();
         savePlaybackProgress();
         handler.removeCallbacks(autoHideTask);
-        if (bgPlayEnabled && mediaPlayer != null && mediaPlayer.isPlaying()) {
+        boolean playing = mediaPlayer != null && mediaPlayer.isPlaying();
+        wasPlayingBeforePause = playing;
+        if ((bgPlayEnabled || isCurrentlyInPip()) && playing) {
             MediaPlaybackService.startOrUpdate(this, videoTitle, videoSubtitle, true);
         }
     }
@@ -3387,7 +3396,8 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        if (bgPlayEnabled || currentRenderer != null || mediaPlayer == null || !mediaPlayer.isPlaying()) {
+        if (isCurrentlyInPip() || bgPlayEnabled || currentRenderer != null
+                || mediaPlayer == null || !mediaPlayer.isPlaying()) {
             return;
         }
         long pos = mediaPlayer.getTime();
