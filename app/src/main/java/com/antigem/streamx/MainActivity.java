@@ -2,6 +2,8 @@ package com.antigem.streamx;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.PendingIntent;
+import android.app.RecoverableSecurityException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
@@ -13,6 +15,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,6 +46,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.json.JSONArray;
@@ -57,6 +61,7 @@ public class MainActivity extends Activity {
     private static final int REQ_AUDIO_PERM = 2004;
     private static final int REQ_NOTIF_PERM = 2005;
     private static final int REQ_PICK_AUDIO = 4004;
+    private static final int REQ_DELETE_MEDIA = 4005;
     private static final int REQ_PICK_M3U = 4002;
     private static final int REQ_PICK_VIDEO = 4003;
     private static final int REQ_STORAGE_PERM = 4001;
@@ -72,6 +77,8 @@ public class MainActivity extends Activity {
     private volatile boolean showingHub = true;
     private volatile boolean showingOffline = false;
     private volatile boolean showingTelegram = false;
+    private volatile String pendingDeleteUri = null;
+    private volatile String pendingDeleteKind = "video";
 
     private final OnBackInvokedCallback backInvokedCallback = Build.VERSION.SDK_INT >= 33
             ? new OnBackInvokedCallback() {
@@ -573,6 +580,19 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_DELETE_MEDIA) {
+            final String delUri = pendingDeleteUri;
+            final String delKind = pendingDeleteKind;
+            pendingDeleteUri = null;
+            if (resultCode == RESULT_OK && delUri != null && !delUri.isEmpty()) {
+                PlaybackStore.removeContinueWatching(MainActivity.this, delUri);
+                Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "File deleted", "फ़ाइल हटा दी गई"), Toast.LENGTH_SHORT).show();
+                notifyMediaDeleted(true, delUri, delKind, "");
+            } else {
+                notifyMediaDeleted(false, delUri != null ? delUri : "", delKind, "cancelled");
+            }
+            return;
+        }
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
@@ -656,6 +676,20 @@ public class MainActivity extends Activity {
         }
         String last = uri.getLastPathSegment();
         return last != null ? last : "";
+    }
+
+    private void notifyMediaDeleted(boolean ok, String uriStr, String kind, String error) {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("ok", ok);
+            obj.put("uri", uriStr != null ? uriStr : "");
+            obj.put("kind", kind != null ? kind : "video");
+            if (error != null && !error.isEmpty()) {
+                obj.put("error", error);
+            }
+            emitToJs("mediaDeleted", obj.toString());
+        } catch (Throwable ignored) {
+        }
     }
 
     private void launchPlayer(
@@ -1791,6 +1825,106 @@ public class MainActivity extends Activity {
                 public void run() {
                     emitToJs("jellyfinEpisodes",
                             NativeSourcesHelper.loadJellyfinEpisodes(MainActivity.this, seriesId).toString());
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareLocalMedia(final String uriStr, final String mimeType, final String title) {
+            if (!isTrustedHubContext() || uriStr == null || uriStr.trim().isEmpty()) {
+                return;
+            }
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Uri uri = Uri.parse(uriStr.trim());
+                        if (!"content".equalsIgnoreCase(uri.getScheme())) {
+                            Toast.makeText(MainActivity.this,
+                                    Lang.tr(MainActivity.this, "Cannot share this item", "यह फ़ाइल शेयर नहीं की जा सकी"),
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        Intent share = new Intent(Intent.ACTION_SEND);
+                        String mime = (mimeType != null && !mimeType.trim().isEmpty()) ? mimeType.trim() : "*/*";
+                        share.setType(mime);
+                        share.putExtra(Intent.EXTRA_STREAM, uri);
+                        if (title != null && !title.trim().isEmpty()) {
+                            share.putExtra(Intent.EXTRA_SUBJECT, title.trim());
+                        }
+                        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        Intent chooser = Intent.createChooser(
+                                share, Lang.tr(MainActivity.this, "Share media", "मीडिया शेयर करें"));
+                        startActivity(chooser);
+                    } catch (Throwable t) {
+                        Toast.makeText(MainActivity.this,
+                                Lang.tr(MainActivity.this, "Share failed: ", "शेयर नहीं हो सका: ") + t.getMessage(),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void deleteLocalMedia(final String uriStr, final String kind) {
+            if (!isTrustedHubContext() || uriStr == null || uriStr.trim().isEmpty()) {
+                return;
+            }
+            final String safeKind = "audio".equalsIgnoreCase(kind) ? "audio" : "video";
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Uri target = Uri.parse(uriStr.trim());
+                    if (!"content".equalsIgnoreCase(target.getScheme())) {
+                        notifyMediaDeleted(false, uriStr, safeKind, "unsupported_uri");
+                        return;
+                    }
+                    pendingDeleteUri = uriStr.trim();
+                    pendingDeleteKind = safeKind;
+                    try {
+                        if (Build.VERSION.SDK_INT >= 30) {
+                            PendingIntent pi = MediaStore.createDeleteRequest(
+                                    getContentResolver(), Collections.singletonList(target));
+                            startIntentSenderForResult(pi.getIntentSender(), REQ_DELETE_MEDIA, null, 0, 0, 0);
+                            return;
+                        }
+                        int rows = getContentResolver().delete(target, null, null);
+                        pendingDeleteUri = null;
+                        if (rows > 0) {
+                            PlaybackStore.removeContinueWatching(MainActivity.this, uriStr.trim());
+                            Toast.makeText(MainActivity.this,
+                                    Lang.tr(MainActivity.this, "File deleted", "फ़ाइल हटा दी गई"),
+                                    Toast.LENGTH_SHORT).show();
+                            notifyMediaDeleted(true, uriStr.trim(), safeKind, "");
+                        } else {
+                            notifyMediaDeleted(false, uriStr.trim(), safeKind, "not_deleted");
+                        }
+                    } catch (SecurityException se) {
+                        if (Build.VERSION.SDK_INT >= 29 && se instanceof RecoverableSecurityException) {
+                            try {
+                                RecoverableSecurityException rse = (RecoverableSecurityException) se;
+                                startIntentSenderForResult(
+                                        rse.getUserAction().getActionIntent().getIntentSender(),
+                                        REQ_DELETE_MEDIA, null, 0, 0, 0);
+                                return;
+                            } catch (Throwable t) {
+                                pendingDeleteUri = null;
+                                notifyMediaDeleted(false, uriStr.trim(), safeKind, String.valueOf(t.getMessage()));
+                                return;
+                            }
+                        }
+                        pendingDeleteUri = null;
+                        Toast.makeText(MainActivity.this,
+                                Lang.tr(MainActivity.this, "Permission denied to delete", "डिलीट करने की अनुमति नहीं मिली"),
+                                Toast.LENGTH_SHORT).show();
+                        notifyMediaDeleted(false, uriStr.trim(), safeKind, "permission_denied");
+                    } catch (Throwable t) {
+                        pendingDeleteUri = null;
+                        Toast.makeText(MainActivity.this,
+                                Lang.tr(MainActivity.this, "Delete failed: ", "डिलीट नहीं हो सका: ") + t.getMessage(),
+                                Toast.LENGTH_SHORT).show();
+                        notifyMediaDeleted(false, uriStr.trim(), safeKind, String.valueOf(t.getMessage()));
+                    }
                 }
             });
         }

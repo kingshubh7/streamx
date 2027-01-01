@@ -6,7 +6,7 @@ ANDROID_JAR="${ANDROID_JAR:-$PROJ/sdk/android.jar}"
 KEYSTORE="${KEYSTORE:-$PROJ/streamx-dev.jks}"
 KS_ALIAS="${KS_ALIAS:-streamx}"
 ORIG_APK="${ORIG_APK:-$PROJ/orig/streamx.apk}"
-OUT_APK="${OUT_APK:-$PROJ/StreamX-v2.2-hardened.apk}"
+OUT_APK="${OUT_APK:-$PROJ/StreamX-v2.3-hardened.apk}"
 BUILD_DIR="$PROJ/build"
 APKTOOL_OUT="$PROJ/apktool_out"
 
@@ -49,8 +49,8 @@ python3 - "$BUILD_DIR/stage/apktool.yml" <<'PYEOF'
 import sys, re
 p = sys.argv[1]
 txt = open(p, "r", encoding="utf-8").read()
-txt = re.sub(r'versionCode:\s*\d+', 'versionCode: 19', txt)
-txt = re.sub(r'versionName:\s*\S+', 'versionName: 2.2', txt)
+txt = re.sub(r'versionCode:\s*\d+', 'versionCode: 20', txt)
+txt = re.sub(r'versionName:\s*\S+', 'versionName: 2.3', txt)
 open(p, "w", encoding="utf-8").write(txt)
 PYEOF
 

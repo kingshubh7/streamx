@@ -639,7 +639,7 @@ public class PlayerActivity extends Activity {
         TextView tv = new TextView(this);
         tv.setText("❚❚");
         tv.setTextColor(-1);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setGravity(Gravity.CENTER);
         tv.setClickable(true);
@@ -935,12 +935,12 @@ public class PlayerActivity extends Activity {
         topLp.gravity = Gravity.TOP;
         overlay.addView(topBar, topLp);
 
-        // Center Controls
+        // Transport Controls (moved down into bottomBar right above the timeline/timing bar)
         LinearLayout centerRow = new LinearLayout(this);
         centerRow.setOrientation(LinearLayout.HORIZONTAL);
         centerRow.setGravity(Gravity.CENTER);
 
-        prevBtn = makeCircleBtn("⏮", 46, -1441786588, 1157627903, 17);
+        prevBtn = makeCircleBtn("⏮", 40, -1441786588, 1157627903, 15);
         prevBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -948,7 +948,7 @@ public class PlayerActivity extends Activity {
             }
         });
 
-        rewCenterBtn = makeCircleBtn("↺10", 46, -1726999260, 872415231, 12);
+        rewCenterBtn = makeCircleBtn("↺10", 40, -1726999260, 872415231, 11);
         rewCenterBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -967,7 +967,7 @@ public class PlayerActivity extends Activity {
             }
         });
 
-        fwdCenterBtn = makeCircleBtn("10↻", 46, -1726999260, 872415231, 12);
+        fwdCenterBtn = makeCircleBtn("10↻", 40, -1726999260, 872415231, 11);
         fwdCenterBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -977,7 +977,7 @@ public class PlayerActivity extends Activity {
             }
         });
 
-        nextBtn = makeCircleBtn("⏭", 46, -1441786588, 1157627903, 17);
+        nextBtn = makeCircleBtn("⏭", 40, -1441786588, 1157627903, 15);
         nextBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -985,27 +985,27 @@ public class PlayerActivity extends Activity {
             }
         });
 
-        LinearLayout.LayoutParams cSmallLp = new LinearLayout.LayoutParams(dp(46), dp(46));
-        cSmallLp.setMargins(dp(8), 0, dp(8), 0);
-        LinearLayout.LayoutParams cHeroLp = new LinearLayout.LayoutParams(dp(68), dp(68));
-        cHeroLp.setMargins(dp(12), 0, dp(12), 0);
+        LinearLayout.LayoutParams cSmallLp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        cSmallLp.setMargins(dp(7), 0, dp(7), 0);
+        LinearLayout.LayoutParams cHeroLp = new LinearLayout.LayoutParams(dp(52), dp(52));
+        cHeroLp.setMargins(dp(10), 0, dp(10), 0);
         centerRow.addView(prevBtn, cSmallLp);
         centerRow.addView(rewCenterBtn, cSmallLp);
         centerRow.addView(playPauseBtn, cHeroLp);
         centerRow.addView(fwdCenterBtn, cSmallLp);
         centerRow.addView(nextBtn, cSmallLp);
 
-        FrameLayout.LayoutParams centerLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        centerLp.gravity = Gravity.CENTER;
-        overlay.addView(centerRow, centerLp);
-
         // Bottom Bar
         LinearLayout bottomBar = new LinearLayout(this);
         bottomBar.setOrientation(LinearLayout.VERTICAL);
-        bottomBar.setPadding(dp(14), dp(26), dp(14), dp(14));
+        bottomBar.setPadding(dp(14), dp(22), dp(14), dp(14));
         bottomBar.setBackground(new GradientDrawable(
                 GradientDrawable.Orientation.BOTTOM_TOP, new int[]{-335149039, -1475999727, 395281}));
+
+        LinearLayout.LayoutParams transportLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        transportLp.setMargins(0, 0, 0, dp(8));
+        bottomBar.addView(centerRow, transportLp);
 
         LinearLayout seekRow = new LinearLayout(this);
         seekRow.setOrientation(LinearLayout.HORIZONTAL);

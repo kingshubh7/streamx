@@ -1,11 +1,16 @@
 # StreamX (`com.antigem.streamx`) — Recovered & Hardened Project
 
 - **Original Base APK:** `orig/streamx.apk` (`v1.6`, `versionCode 7`, `arm64-v8a`, local-only/gitignored)
-- **Latest Hardened APK:** `StreamX-v2.2-hardened.apk` (`v2.2`, `versionCode 19`, v2+v3 signed, aligned)
+- **Latest Hardened APK:** `StreamX-v2.3-hardened.apk` (`v2.3`, `versionCode 20`, v2+v3 signed, aligned)
 - **Full Audit Report:** [AUDIT_REPORT.md](AUDIT_REPORT.md)
 - **Telegram Backend:** [backend/README.md](backend/README.md) (Termux-ready Node.js + GramJS, port `3490`)
 
-## Changelog (`v1.7` → `v2.2`)
+## Changelog (`v1.7` → `v2.3`)
+- **`v2.3` (`versionCode 20`):**
+  - Added lightweight on-device **3-layer WebView AdBlocker** (`AdBlocker.java` + `assets/adblock_domains.txt` + `🛡` toggle in `MusicWebActivity` top bar; default ON, native `PlayerActivity`/LibVLC untouched).
+  - Fixed Home **Favorites / Watch History / `Manage →`** sync: `view-links` now shows **IPTV Favorites** alongside Favorite Stream Links and **Watch History (Continue Watching)**, Home `★` buttons unstar directly, and `toggleFavIptv()` keeps Home synced immediately.
+  - Added VLC-style **`⋮` file action menu** on Local Video & Audio items (`Play`, `Open in VLC / External`, `Share`, `File Details`, and Android 11+ safe `Delete` via `MediaStore.createDeleteRequest()`).
+  - Moved Player transport buttons (`⏮ ↺10 ▶/❚❚ 10↻ ⏭`) from screen center down into the bottom bar directly above the timeline/seek bar (`40dp` / `52dp`).
 - **`v2.2` (`versionCode 19`):** Removed Hinglish and added a persistent **English / Hindi** language switcher (`Lang.java`) across `hub.html`, `offline.html`, `PlayerActivity`, `MusicWebActivity`, `MainActivity`, `MediaPlaybackService`, and `NativeSourcesHelper`.
 - **`v2.1.2`:** Fixed Picture-in-Picture (PiP) pausing and enabled background audio by default in `MusicWebActivity`.
 - **`v2.1.1`:** Synced Hub / Telegram page state on Back navigation to fix local media permissions and picker issues.
@@ -19,7 +24,7 @@
 - **`v1.8`:** Added Music streaming section in Discover and unified the Local tab.
 - **`v1.7` (`versionCode 8`):** Recovered source, full 25-finding audit, and security/crash/playback hardening (details below).
 
-## Discover Platforms (`v2.2` — WebView-Friendly)
+## Discover Platforms (`v2.3` — WebView-Friendly)
 - **Video (9):** YouTube, MX Player, Dailymotion, Pluto TV, Tubi, Plex, Roku Channel, Twitch, Kick
 - **Music & Audio (21):** YouTube Music, Spotify, Pocket FM, Kuku FM, Audible, Pratilipi FM, Headfone, JioSaavn, Gaana, SoundCloud, Suno, Hungama, Anghami, Bandcamp, Audiomack, Mixcloud, iHeartRadio, Pocket Casts, TuneIn Radio, Radio Garden, Last.fm
 
@@ -61,17 +66,17 @@
    ```bash
    KS_PASS='<your-password>' bash build.sh
    ```
-   Produces `StreamX-v2.2-hardened.apk` (v2+v3 signed, MultiDex `classes.dex` + `classes2.dex`, exact `public.xml` IDs preserved).
+   Produces `StreamX-v2.3-hardened.apk` (v2+v3 signed, MultiDex `classes.dex` + `classes2.dex`, exact `public.xml` IDs preserved).
 
 > **Install Note:** Hardened builds are signed with a dev key, so uninstall the original `v1.6` APK before installing.
 > Prebuilt APKs are available on the [GitHub Releases](../../releases) page.
 
-## Known Gaps / Planned Improvements
-- **In-app WebView Ad Blocker:** `MusicWebActivity.java` does not yet override `shouldInterceptRequest()` or apply ad/tracker filtering (currently relies on each platform's web player as-is).
+## Known Limitations / Notes
+- **AdBlocker scope:** `AdBlocker.java` blocks dedicated third-party ad/tracker/popup domains, YouTube `/pagead/`/`/api/stats/ads` endpoints, cosmetic banner slots, and speeds/mutes YouTube video ads. Same-domain audio/video ads served directly from playback CDNs (e.g. Spotify/JioSaavn free tier) may still appear in WebView.
 
 ## Repository Structure
-- `app/src/main/java/com/antigem/streamx/` — 13 clean Android Java files (`SecurityStore`, `StreamXApp`, `MediaPlaybackService`, `Lang`, `MainActivity`, `PlayerActivity`, `MusicWebActivity`, `IptvHelper`, `NativeSourcesHelper`, `LocalMediaScanner`, `PlaybackStore`, `PlaybackQueue`, `R`)
-- `app/src/main/assets/` — Hardened `hub.html`, `offline.html`, and bundled offline logos (`ott/`, `music/`)
+- `app/src/main/java/com/antigem/streamx/` — 14 clean Android Java files (`AdBlocker`, `SecurityStore`, `StreamXApp`, `MediaPlaybackService`, `Lang`, `MainActivity`, `PlayerActivity`, `MusicWebActivity`, `IptvHelper`, `NativeSourcesHelper`, `LocalMediaScanner`, `PlaybackStore`, `PlaybackQueue`, `R`)
+- `app/src/main/assets/` — Hardened `hub.html`, `offline.html`, `adblock_domains.txt`, and bundled offline logos (`ott/`, `music/`)
 - `app/src/main/res/` & `app/src/main/AndroidManifest.xml` — Vector drawables, layouts, pinned `public.xml`, `network_security_config.xml`, manifest
 - `backend/` — Termux-ready Node.js + GramJS Telegram MTProto streaming server (`port 3490`)
 - `stubs/` — Minimal compile-only `org.videolan.libvlc` API stubs (exact runtime DEX signatures; excluded from `classes2.dex`)

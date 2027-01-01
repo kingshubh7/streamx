@@ -23,6 +23,7 @@ import android.webkit.CookieManager;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -35,6 +36,7 @@ import android.widget.Toast;
 public class MusicWebActivity extends Activity {
     private static final String DESKTOP_UA =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+    private static final String KEY_WEB_ADBLOCK = "web_adblock_enabled";
     private static final String KEY_WEB_BG = "web_bg_play_always";
     private static final String MOBILE_UA =
             "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
@@ -47,6 +49,7 @@ public class MusicWebActivity extends Activity {
                     + "document.addEventListener('visibilitychange',function(e){e.stopImmediatePropagation();},true);"
                     + "window.addEventListener('pagehide',function(e){e.stopImmediatePropagation();},true);}catch(e){}})();";
 
+    private TextView adBlockBtn;
     private TextView bgBtn;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -61,6 +64,7 @@ public class MusicWebActivity extends Activity {
     private String homeUrl = "https://music.youtube.com";
     private String serviceTitle = "StreamX Web";
     private boolean desktopMode = false;
+    private volatile boolean adBlockEnabled = true;
     private boolean bgPlayEnabled = true;
     private boolean isInPip = false;
     private boolean isEnteringPip = false;
@@ -94,7 +98,7 @@ public class MusicWebActivity extends Activity {
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSp);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setGravity(17);
-        tv.setPadding(dp(9), dp(6), dp(9), dp(6));
+        tv.setPadding(dp(7), dp(6), dp(7), dp(6));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(bgColor);
         bg.setCornerRadius(dp(11));
@@ -109,7 +113,9 @@ public class MusicWebActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Lang.init(this);
+        AdBlocker.init(this);
         bgPlayEnabled = getSharedPreferences(PREFS_WEB, MODE_PRIVATE).getBoolean(KEY_WEB_BG, true);
+        adBlockEnabled = getSharedPreferences(PREFS_WEB, MODE_PRIVATE).getBoolean(KEY_WEB_ADBLOCK, true);
         Intent intent = getIntent();
         String urlExtra = intent.getStringExtra("url");
         if (urlExtra != null && !urlExtra.trim().isEmpty()) {
@@ -166,7 +172,34 @@ public class MusicWebActivity extends Activity {
 
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        btnLp.setMargins(0, 0, dp(5), 0);
+        btnLp.setMargins(0, 0, dp(4), 0);
+
+        adBlockBtn = makeTopBtn("🛡", adBlockEnabled ? -15577511 : -15262674, 12);
+        adBlockBtn.setContentDescription("AdBlock");
+        adBlockBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                adBlockEnabled = !adBlockEnabled;
+                getSharedPreferences(PREFS_WEB, MODE_PRIVATE).edit().putBoolean(KEY_WEB_ADBLOCK, adBlockEnabled).apply();
+                updateAdBlockBtn();
+                if (webView != null) {
+                    try {
+                        webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(!adBlockEnabled);
+                        webView.evaluateJavascript(
+                                adBlockEnabled ? AdBlocker.COSMETIC_AND_YT_JS : AdBlocker.DISABLE_JS, null);
+                    } catch (Throwable ignored) {
+                    }
+                    webView.reload();
+                }
+                Toast.makeText(
+                        MusicWebActivity.this,
+                        adBlockEnabled
+                                ? Lang.tr(MusicWebActivity.this, "AdBlock ON — reloading", "ऐड ब्लॉक चालू — रीलोड हो रहा है")
+                                : Lang.tr(MusicWebActivity.this, "AdBlock OFF — reloading", "ऐड ब्लॉक बंद — रीलोड हो रहा है"),
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+        topBar.addView(adBlockBtn, btnLp);
 
         bgBtn = makeTopBtn("🎧", bgPlayEnabled ? -15577511 : -15262674, 12);
         bgBtn.setContentDescription("Background play");
@@ -265,9 +298,21 @@ public class MusicWebActivity extends Activity {
 
         setContentView(rootFrame);
         configureWebView();
+        updateAdBlockBtn();
         updateBgBtn();
         updatePipParams();
         webView.loadUrl(homeUrl);
+    }
+
+    private void updateAdBlockBtn() {
+        if (adBlockBtn == null) {
+            return;
+        }
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(adBlockEnabled ? -15577511 : -15262674);
+        bg.setCornerRadius(dp(11));
+        bg.setStroke(dp(1), adBlockEnabled ? -1440558098 : 654311423);
+        adBlockBtn.setBackground(bg);
     }
 
     private void updateBgBtn() {
@@ -421,7 +466,7 @@ public class MusicWebActivity extends Activity {
         settings.setDisplayZoomControls(false);
         settings.setSupportZoom(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(!adBlockEnabled);
         settings.setSupportMultipleWindows(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         applyUserAgent();
@@ -431,6 +476,15 @@ public class MusicWebActivity extends Activity {
         cookies.setAcceptThirdPartyCookies(webView, true);
 
         webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                if (adBlockEnabled && request != null && request.getUrl() != null
+                        && AdBlocker.shouldBlock(request.getUrl())) {
+                    return AdBlocker.emptyResponse(request.getUrl());
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleUri(view, request != null ? request.getUrl() : null);
@@ -448,11 +502,15 @@ public class MusicWebActivity extends Activity {
                 }
                 String scheme = uri.getScheme();
                 if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+                    if (adBlockEnabled && AdBlocker.isBlockedDomain(uri)) {
+                        return true;
+                    }
                     return false;
                 }
                 if ("intent".equalsIgnoreCase(scheme)) {
                     String fallback = uri.getQueryParameter("browser_fallback_url");
-                    if (SecurityStore.isHttpOrHttps(fallback)) {
+                    if (SecurityStore.isHttpOrHttps(fallback)
+                            && !(adBlockEnabled && AdBlocker.isBlockedDomain(Uri.parse(fallback)))) {
                         view.loadUrl(fallback);
                     }
                 }
@@ -465,6 +523,12 @@ public class MusicWebActivity extends Activity {
                 try {
                     CookieManager.getInstance().flush();
                 } catch (Throwable ignored) {
+                }
+                if (adBlockEnabled) {
+                    try {
+                        view.evaluateJavascript(AdBlocker.COSMETIC_AND_YT_JS, null);
+                    } catch (Throwable ignored) {
+                    }
                 }
                 // Only override page visibility when Background Audio is explicitly enabled.
                 if (bgPlayEnabled) {

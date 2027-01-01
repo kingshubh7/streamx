@@ -814,7 +814,13 @@
       color: #fff;
       z-index: 2;
     }
-    .vbody { padding: 9px 10px 10px; }
+    .vbody {
+      padding: 9px 6px 10px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .vbody-main { flex: 1; min-width: 0; }
     .vtitle {
       font-size: 12.4px;
       font-weight: 700;
@@ -826,6 +832,51 @@
       min-height: 32px;
     }
     .vmeta { font-size: 10.6px; color: var(--muted); margin-top: 4px; }
+    .more-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+    .more-btn:active { background: rgba(255,255,255,0.1); color: #fff; }
+    .menu-action {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      margin-bottom: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+    .menu-action:active { transform: scale(0.98); background: rgba(255,255,255,0.08); }
+    .menu-action.danger { color: #fb7185; border-color: rgba(251,113,133,0.28); background: rgba(251,113,133,0.08); }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 12.5px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-k { color: var(--muted); font-weight: 600; flex: 0 0 auto; }
+    .info-v { color: var(--text); font-weight: 700; text-align: right; word-break: break-all; }
 
     /* Toolbar row */
     .search-row { display: flex; gap: 8px; margin-bottom: 9px; }
@@ -1206,13 +1257,13 @@
 
     <div class="sec-head">
       <div class="sec-title" data-i18n="fav_channels_links">Favorite Channels &amp; Links</div>
-      <button class="sec-action" data-i18n="manage_btn" onclick="switchTab('links')">Manage →</button>
+      <button class="sec-action" data-i18n="manage_btn" onclick="openLinksTab('fav')">Manage →</button>
     </div>
     <div id="home-favs"></div>
 
     <div class="sec-head">
       <div class="sec-title" data-i18n="recent_links">Recent Stream Links</div>
-      <button class="sec-action" data-i18n="new_link_btn" onclick="switchTab('links')">+ New Link</button>
+      <button class="sec-action" data-i18n="new_link_btn" onclick="openLinksTab('all')">+ New Link</button>
     </div>
     <div id="home-recent"></div>
   </section>
@@ -1406,8 +1457,8 @@
     </div>
 
     <div class="panel" style="font-size:12px;color:var(--muted);line-height:1.55;">
-      <strong style="color:var(--text);" id="tg-version-heading">StreamX v2.2 — Hardened</strong><br/>
-      <span data-i18n-html="tg_features">• Keystore-sealed Xtream &amp; Jellyfin secrets + isolated WebView bridge<br/>• Foreground MediaPlaybackService for reliable background audio<br/>• Runtime notification permission, single-pass local scan &amp; XSS fixes<br/>• PiP action buttons (BG Audio, Play/Pause, Next) + media controls</span>
+      <strong style="color:var(--text);" id="tg-version-heading">StreamX v2.3 — Hardened</strong><br/>
+      <span data-i18n-html="tg_features">• Keystore-sealed Xtream &amp; Jellyfin secrets + isolated WebView bridge<br/>• On-device WebView AdBlocker (🛡 toggle) for YouTube, Music &amp; OTT sites<br/>• Local ⋮ file menu (Share, Delete, Details, VLC) + unified Favorites &amp; History<br/>• Foreground MediaPlaybackService &amp; PiP controls (BG Audio, Play/Pause, Next)</span>
     </div>
   </section>
 
@@ -1605,8 +1656,8 @@
         </button>
       </div>
       <div class="panel" style="margin-top:14px;font-size:11.8px;color:var(--muted);line-height:1.5;">
-        <b style="color:var(--text);" id="settings-version-label">StreamX v2.2</b> • <span data-i18n="edition_label">AMOLED Glass Edition</span><br/>
-        <span data-i18n-html="settings_info_body">Discover WebView platforms include <b>🎧 BG Audio</b> and <b>⧉ PiP</b> buttons in the top bar.<br/>Native player PiP keeps <b>BG Audio / Play-Pause / Next</b> controls active.</span>
+        <b style="color:var(--text);" id="settings-version-label">StreamX v2.3</b> • <span data-i18n="edition_label">AMOLED Glass Edition</span><br/>
+        <span data-i18n-html="settings_info_body">Discover WebView platforms include <b>🛡 AdBlock</b>, <b>🎧 BG Audio</b> and <b>⧉ PiP</b> buttons in the top bar.<br/>Local videos &amp; audio include a <b>⋮ menu</b> for Share, Delete, File Details &amp; VLC.</span>
       </div>
     </div>
   </div>
@@ -1619,6 +1670,35 @@
         <button class="icon-btn" onclick="closeModal('modal-series')">✕</button>
       </div>
       <div id="series-modal-body" style="color:var(--muted);font-size:13px;" data-i18n="loading_episodes">Loading episodes...</div>
+    </div>
+  </div>
+
+  <!-- ============ LOCAL MEDIA 3-DOT MENU MODAL ============ -->
+  <div class="modal-backdrop" id="modal-media-menu" onclick="if(event.target===this) closeModal('modal-media-menu')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <div class="modal-title" id="mm-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Media</div>
+          <div id="mm-sub" style="font-size:11.5px;color:var(--muted);margin-top:2px;"></div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('modal-media-menu')">✕</button>
+      </div>
+      <button class="menu-action" onclick="mediaMenuAction('play')"><span>▶</span><span data-i18n="mm_play">Play in StreamX</span></button>
+      <button class="menu-action" onclick="mediaMenuAction('external')"><span>⧉</span><span data-i18n="mm_external">Open in VLC / External Player</span></button>
+      <button class="menu-action" onclick="mediaMenuAction('share')"><span>↗</span><span data-i18n="mm_share">Share File</span></button>
+      <button class="menu-action" onclick="mediaMenuAction('info')"><span>ⓘ</span><span data-i18n="mm_info">File Details</span></button>
+      <button class="menu-action danger" onclick="mediaMenuAction('delete')"><span>🗑</span><span data-i18n="mm_delete">Delete File</span></button>
+    </div>
+  </div>
+
+  <!-- ============ LOCAL MEDIA DETAILS MODAL ============ -->
+  <div class="modal-backdrop" id="modal-media-info" onclick="if(event.target===this) closeModal('modal-media-info')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" data-i18n="mm_info">File Details</div>
+        <button class="icon-btn" onclick="closeModal('modal-media-info')">✕</button>
+      </div>
+      <div id="media-info-body"></div>
     </div>
   </div>
 
@@ -1762,7 +1842,7 @@
         save_server_url: 'Save Server URL',
         tg_termux_title: 'Start Local Server in Termux',
         copy_start_cmd: 'Copy Start Command',
-        tg_features: '• Keystore-sealed Xtream &amp; Jellyfin secrets + isolated WebView bridge<br/>• Foreground MediaPlaybackService for reliable background audio<br/>• Runtime notification permission, single-pass local scan &amp; XSS fixes<br/>• PiP action buttons (BG Audio, Play/Pause, Next) + media controls',
+        tg_features: '• Keystore-sealed Xtream &amp; Jellyfin secrets + isolated WebView bridge<br/>• On-device WebView AdBlocker (🛡 toggle) for YouTube, Music &amp; OTT sites<br/>• Local ⋮ file menu (Share, Delete, Details, VLC) + unified Favorites &amp; History<br/>• Foreground MediaPlaybackService &amp; PiP controls (BG Audio, Play/Pause, Next)',
         disc_video_tab: '📺 Video',
         disc_music_tab: '♫ Music',
         disc_archive_tab: '🎬 Archive',
@@ -1815,7 +1895,7 @@
         theme_emerald: 'Emerald',
         theme_mono: 'Pure Mono',
         edition_label: 'AMOLED Glass Edition',
-        settings_info_body: 'Discover WebView platforms include <b>🎧 BG Audio</b> and <b>⧉ PiP</b> buttons in the top bar.<br/>Native player PiP keeps <b>BG Audio / Play-Pause / Next</b> controls active.',
+        settings_info_body: 'Discover WebView platforms include <b>🛡 AdBlock</b>, <b>🎧 BG Audio</b> and <b>⧉ PiP</b> buttons in the top bar.<br/>Local videos &amp; audio include a <b>⋮ menu</b> for Share, Delete, File Details &amp; VLC.',
         episodes_title: 'Episodes',
         loading_episodes: 'Loading episodes...',
         hero_eyebrow: 'Private • Ad-Free • Modern Player',
@@ -1837,6 +1917,26 @@
         enter_stream_url: 'Please enter a stream URL',
         enter_bookmark_url: 'Enter a URL to bookmark',
         saved_to_fav: 'Saved to Favorites ★',
+        removed_from_fav: 'Removed from Favorites',
+        iptv_favorites_sec: 'Favorite IPTV Channels',
+        saved_stream_sec: 'Saved & Played Stream Links',
+        watch_history_sec: 'Watch History (Continue Watching)',
+        mm_play: 'Play in StreamX',
+        mm_external: 'Open in VLC / External Player',
+        mm_share: 'Share File',
+        mm_info: 'File Details',
+        mm_delete: 'Delete File',
+        info_name: 'Name',
+        info_folder: 'Folder',
+        info_size: 'Size',
+        info_duration: 'Duration',
+        info_resolution: 'Resolution',
+        info_artist: 'Artist',
+        info_album: 'Album',
+        info_type: 'Type',
+        info_modified: 'Modified',
+        info_uri: 'Location',
+        delete_confirm_prefix: 'Delete permanently: ',
         bridge_unavailable: 'Android bridge unavailable',
         playlist_url_req: 'Playlist URL required',
         xtream_fields_req: 'Server, Username & Password required',
@@ -1970,7 +2070,7 @@
         save_server_url: 'सर्वर URL सहेजें',
         tg_termux_title: 'Termux में स्थानीय सर्वर शुरू करें',
         copy_start_cmd: 'स्टार्ट कमांड कॉपी करें',
-        tg_features: '• कीस्टोर-सुरक्षित Xtream और Jellyfin पासवर्ड + पृथक WebView ब्रिज<br/>• विश्वसनीय बैकग्राउंड ऑडियो के लिए फ़ोरग्राउंड MediaPlaybackService<br/>• रनटाइम सूचना अनुमति, तेज़ स्थानीय स्कैन और XSS सुरक्षा सुधार<br/>• PiP नियंत्रण बटन (बैकग्राउंड ऑडियो, चलाएँ/रोकें, अगला)',
+        tg_features: '• कीस्टोर-सुरक्षित Xtream और Jellyfin पासवर्ड + पृथक WebView ब्रिज<br/>• YouTube, म्यूज़िक व OTT साइटों के लिए ऑन-डिवाइस WebView ऐड ब्लॉकर (🛡 टॉगल)<br/>• लोकल ⋮ फ़ाइल मेन्यू (शेयर, डिलीट, विवरण, VLC) + एकीकृत पसंदीदा और इतिहास<br/>• फ़ोरग्राउंड MediaPlaybackService और PiP नियंत्रण (बैकग्राउंड ऑडियो, चलाएँ/रोकें, अगला)',
         disc_video_tab: '📺 वीडियो',
         disc_music_tab: '♫ संगीत',
         disc_archive_tab: '🎬 आर्काइव',
@@ -2023,7 +2123,7 @@
         theme_emerald: 'एमरल्ड हरा',
         theme_mono: 'शुद्ध मोनो',
         edition_label: 'AMOLED ग्लास संस्करण',
-        settings_info_body: 'Discover WebView प्लेटफ़ॉर्म के शीर्ष बार में <b>🎧 बैकग्राउंड ऑडियो</b> और <b>⧉ PiP</b> बटन उपलब्ध हैं।<br/>नेटिव प्लेयर PiP में <b>बैकग्राउंड ऑडियो / चलाएँ-रोकें / अगला</b> नियंत्रण सक्रिय रहते हैं।',
+        settings_info_body: 'Discover WebView प्लेटफ़ॉर्म के शीर्ष बार में <b>🛡 ऐड ब्लॉक</b>, <b>🎧 बैकग्राउंड ऑडियो</b> और <b>⧉ PiP</b> बटन उपलब्ध हैं।<br/>लोकल वीडियो और ऑडियो में शेयर, डिलीट, विवरण और VLC के लिए <b>⋮ मेन्यू</b> उपलब्ध है।',
         episodes_title: 'एपिसोड',
         loading_episodes: 'एपिसोड लोड हो रहे हैं...',
         hero_eyebrow: 'निजी • विज्ञापन-मुक्त • आधुनिक प्लेयर',
@@ -2045,6 +2145,26 @@
         enter_stream_url: 'कृपया स्ट्रीम URL दर्ज करें',
         enter_bookmark_url: 'सहेजने के लिए URL दर्ज करें',
         saved_to_fav: 'पसंदीदा में सहेजा गया ★',
+        removed_from_fav: 'पसंदीदा से हटाया गया',
+        iptv_favorites_sec: 'पसंदीदा IPTV चैनल',
+        saved_stream_sec: 'सहेजे गए और देखे गए स्ट्रीम लिंक',
+        watch_history_sec: 'वॉच हिस्ट्री (जारी रखें)',
+        mm_play: 'StreamX में चलाएँ',
+        mm_external: 'VLC / बाहरी प्लेयर में खोलें',
+        mm_share: 'फ़ाइल शेयर करें',
+        mm_info: 'फ़ाइल विवरण',
+        mm_delete: 'फ़ाइल डिलीट करें',
+        info_name: 'नाम',
+        info_folder: 'फ़ोल्डर',
+        info_size: 'साइज़',
+        info_duration: 'अवधि',
+        info_resolution: 'रिज़ॉल्यूशन',
+        info_artist: 'कलाकार',
+        info_album: 'एल्बम',
+        info_type: 'फ़ॉर्मेट',
+        info_modified: 'संशोधित',
+        info_uri: 'लोकेशन',
+        delete_confirm_prefix: 'स्थायी रूप से डिलीट करें: ',
         bridge_unavailable: 'Android ब्रिज उपलब्ध नहीं है',
         playlist_url_req: 'प्लेलिस्ट URL आवश्यक है',
         xtream_fields_req: 'सर्वर, उपयोगकर्ता नाम और पासवर्ड आवश्यक हैं',
@@ -2262,7 +2382,7 @@
       if (btn) btn.classList.add('active');
 
       if (tab === 'home') refreshSnapshot(true);
-      if (tab === 'links') renderStreamsList();
+      if (tab === 'links') { refreshSnapshot(false); renderStreamsList(); }
       if (tab === 'iptv') renderIptvSources();
       if (tab === 'local') {
         setLocalMode(state.localMode || 'videos');
@@ -2299,6 +2419,15 @@
       if (hasBridge() && window.AndroidBridge.pickLocalAudioFile) {
         window.AndroidBridge.pickLocalAudioFile();
       }
+    }
+
+    function openLinksTab(mode) {
+      state.linkFilter = mode === 'fav' ? 'fav' : 'all';
+      const allBtn = document.getElementById('link-tab-all');
+      const favBtn = document.getElementById('link-tab-fav');
+      if (allBtn) allBtn.classList.toggle('active', state.linkFilter === 'all');
+      if (favBtn) favBtn.classList.toggle('active', state.linkFilter === 'fav');
+      switchTab('links');
     }
 
     function openModal(id) {
@@ -2429,10 +2558,10 @@
       // Favorites (IPTV + Stream)
       const favContainer = document.getElementById('home-favs');
       const favStreams = state.streams.filter(s => s.favorite).slice(0, 6).map(s => ({
-        title: s.title, url: s.url, sourceType: 'stream', userAgent: s.userAgent || '', referer: s.referer || '', isLive: false, thumbnail: ''
+        title: s.title, url: s.url, sourceType: 'stream', userAgent: s.userAgent || '', referer: s.referer || '', isLive: false, thumbnail: '', _raw: s
       }));
       const favIptv = state.iptvFavorites.slice(0, 8).map(c => ({
-        title: c.name || c.title, url: c.url, sourceType: 'iptv', userAgent: c.userAgent || '', referer: c.referer || '', isLive: !!c.isLive, thumbnail: c.logo || ''
+        title: c.name || c.title, url: c.url, sourceType: 'iptv', userAgent: c.userAgent || '', referer: c.referer || '', isLive: !!c.isLive, thumbnail: c.logo || '', _raw: c
       }));
       const favs = [...favIptv, ...favStreams].slice(0, 10);
       if (favs.length === 0) {
@@ -2446,7 +2575,7 @@
               <div class="li-title">${f.isLive ? '<span class="tag live">LIVE</span>' : ''}${esc(f.title)}</div>
               <div class="li-sub">${esc(f.sourceType.toUpperCase())} • ${esc(f.url)}</div>
             </div>
-            <div class="icon-btn fav">★</div>
+            <button class="icon-btn fav" onclick="event.stopPropagation();toggleHomeFavIdx(${i})">★</button>
           </div>`).join('');
       }
 
@@ -2500,6 +2629,20 @@
       }
       state.continueWatching.splice(idx, 1);
       renderHome();
+    }
+
+    function toggleHomeFavIdx(i) {
+      const f = (window.__homeFavs || [])[i];
+      if (!f || !hasBridge()) return;
+      if (f.sourceType === 'iptv' && f._raw && window.AndroidBridge.toggleIptvFavorite) {
+        window.AndroidBridge.toggleIptvFavorite(JSON.stringify(f._raw));
+        showToast(t('removed_from_fav'));
+        refreshSnapshot(true);
+      } else if (window.AndroidBridge.toggleStreamFavorite) {
+        window.AndroidBridge.toggleStreamFavorite(f.url);
+        showToast(t('removed_from_fav'));
+        refreshSnapshot(true);
+      }
     }
 
     // ============ STREAM LINKS ============
@@ -2579,32 +2722,131 @@
 
     function renderStreamsList() {
       const q = (document.getElementById('link-search').value || '').trim().toLowerCase();
+      const matchQ = (title, url) => !q || (title || '').toLowerCase().includes(q) || (url || '').toLowerCase().includes(q);
+
       let items = state.streams.slice();
       if (state.linkFilter === 'fav') items = items.filter(x => x.favorite);
-      if (q) items = items.filter(x => (x.title || '').toLowerCase().includes(q) || (x.url || '').toLowerCase().includes(q));
+      if (q) items = items.filter(x => matchQ(x.title, x.url));
+
+      const iptvFavs = (state.iptvFavorites || []).filter(c => matchQ(c.name || c.title, c.url));
+      const streamUrlSet = new Set(items.map(x => x.url));
+      const historyItems = state.linkFilter === 'all'
+        ? (state.continueWatching || []).filter(it => !streamUrlSet.has(it.url) && matchQ(it.title, it.url))
+        : [];
 
       const bar = document.getElementById('links-queue-bar');
       const container = document.getElementById('streams-list');
-      if (items.length === 0) {
+      window.__streamItems = items;
+      window.__streamQueue = buildStreamQueue(items);
+      window.__linkIptvFavs = iptvFavs;
+      window.__linkIptvQueue = iptvFavs.map(c => ({
+        url: c.url,
+        title: c.name || c.title || 'IPTV Channel',
+        subtitle: c.group || 'IPTV',
+        sourceType: 'iptv',
+        userAgent: c.userAgent || '',
+        referer: c.referer || '',
+        thumbnail: c.logo || '',
+        isLive: !!c.isLive
+      }));
+      window.__linkHistoryItems = historyItems;
+      window.__linkHistoryQueue = historyItems.map(it => ({
+        url: it.url,
+        title: it.title,
+        subtitle: it.subtitle || '',
+        mimeType: it.mimeType || 'video/*',
+        sourceType: it.sourceType || 'stream',
+        userAgent: it.userAgent || '',
+        referer: it.referer || '',
+        thumbnail: it.thumbnail || '',
+        isLive: false,
+        resumeMs: it.positionMs || 0
+      }));
+
+      if (items.length === 0 && iptvFavs.length === 0 && historyItems.length === 0) {
         bar.style.display = 'none';
         container.innerHTML = `<div class="empty"><strong>${esc(t('no_saved_links_title'))}</strong>${esc(t('no_saved_links_desc'))}</div>`;
         return;
       }
-      window.__streamItems = items;
-      window.__streamQueue = buildStreamQueue(items);
+
       bar.style.display = items.length > 1 ? 'flex' : 'none';
       document.getElementById('links-count').textContent = items.length;
 
-      container.innerHTML = items.map((s, i) => `
-        <div class="list-item" onclick="playMediaQueue(window.__streamQueue, ${i})">
-          <div class="li-logo">▶</div>
-          <div class="li-main">
-            <div class="li-title">${(s.userAgent || s.referer) ? '<span class="tag hdr">HDR</span>' : ''}${esc(s.title)}</div>
-            <div class="li-sub">${esc(s.url)}</div>
-          </div>
-          <button class="icon-btn ${s.favorite ? 'fav' : ''}" onclick="event.stopPropagation();toggleStreamFavIdx(${i})">${s.favorite ? '★' : '☆'}</button>
-          <button class="icon-btn" onclick="event.stopPropagation();deleteStreamIdx(${i})">✕</button>
-        </div>`).join('');
+      let html = '';
+      if (iptvFavs.length > 0 && state.linkFilter === 'fav') {
+        html += `<div class="sec-head" style="margin-top:6px;"><div class="sec-title">${esc(t('iptv_favorites_sec'))} (${iptvFavs.length})</div></div>`;
+        html += iptvFavs.map((c, i) => `
+          <div class="list-item" onclick="playMediaQueue(window.__linkIptvQueue, ${i})">
+            <div class="li-logo">${c.logo ? `<img src="${esc(c.logo)}" loading="lazy" onerror="this.remove()"/>` : esc(initials(c.name || c.title))}</div>
+            <div class="li-main">
+              <div class="li-title">${c.isLive ? '<span class="tag live">LIVE</span>' : '<span class="tag vod">IPTV</span>'}${esc(c.name || c.title)}</div>
+              <div class="li-sub">${esc(c.url)}</div>
+            </div>
+            <button class="icon-btn fav" onclick="event.stopPropagation();toggleLinkIptvFav(${i})">★</button>
+          </div>`).join('');
+      }
+
+      if (items.length > 0) {
+        html += `<div class="sec-head" style="margin-top:6px;"><div class="sec-title">${esc(t('saved_stream_sec'))} (${items.length})</div></div>`;
+        html += items.map((s, i) => `
+          <div class="list-item" onclick="playMediaQueue(window.__streamQueue, ${i})">
+            <div class="li-logo">▶</div>
+            <div class="li-main">
+              <div class="li-title">${(s.userAgent || s.referer) ? '<span class="tag hdr">HDR</span>' : ''}${esc(s.title)}</div>
+              <div class="li-sub">${esc(s.url)}</div>
+            </div>
+            <button class="icon-btn ${s.favorite ? 'fav' : ''}" onclick="event.stopPropagation();toggleStreamFavIdx(${i})">${s.favorite ? '★' : '☆'}</button>
+            <button class="icon-btn" onclick="event.stopPropagation();deleteStreamIdx(${i})">✕</button>
+          </div>`).join('');
+      }
+
+      if (historyItems.length > 0) {
+        html += `<div class="sec-head" style="margin-top:10px;"><div class="sec-title">${esc(t('watch_history_sec'))} (${historyItems.length})</div></div>`;
+        html += historyItems.map((it, i) => {
+          const pct = it.durationMs > 0 ? Math.min(100, Math.round((it.positionMs / it.durationMs) * 100)) : 0;
+          return `
+            <div class="list-item" onclick="playMediaQueue(window.__linkHistoryQueue, ${i})">
+              <div class="li-logo">${it.thumbnail ? `<img src="${esc(it.thumbnail)}" loading="lazy" onerror="this.remove()"/>` : '⏱'}</div>
+              <div class="li-main">
+                <div class="li-title">${esc(it.title)}</div>
+                <div class="li-sub">${esc((it.sourceType || 'stream').toUpperCase())} • ${pct}% • ${esc(it.url)}</div>
+              </div>
+              <button class="icon-btn" onclick="event.stopPropagation();removeLinkHistoryIdx(${i})">✕</button>
+            </div>`;
+        }).join('');
+      }
+
+      if (iptvFavs.length > 0 && state.linkFilter === 'all') {
+        html += `<div class="sec-head" style="margin-top:10px;"><div class="sec-title">${esc(t('iptv_favorites_sec'))} (${iptvFavs.length})</div></div>`;
+        html += iptvFavs.map((c, i) => `
+          <div class="list-item" onclick="playMediaQueue(window.__linkIptvQueue, ${i})">
+            <div class="li-logo">${c.logo ? `<img src="${esc(c.logo)}" loading="lazy" onerror="this.remove()"/>` : esc(initials(c.name || c.title))}</div>
+            <div class="li-main">
+              <div class="li-title">${c.isLive ? '<span class="tag live">LIVE</span>' : '<span class="tag vod">IPTV</span>'}${esc(c.name || c.title)}</div>
+              <div class="li-sub">${esc(c.url)}</div>
+            </div>
+            <button class="icon-btn fav" onclick="event.stopPropagation();toggleLinkIptvFav(${i})">★</button>
+          </div>`).join('');
+      }
+
+      container.innerHTML = html;
+    }
+
+    function toggleLinkIptvFav(i) {
+      const c = (window.__linkIptvFavs || [])[i];
+      if (!c || !hasBridge() || !window.AndroidBridge.toggleIptvFavorite) return;
+      window.AndroidBridge.toggleIptvFavorite(JSON.stringify(c));
+      showToast(t('removed_from_fav'));
+      refreshSnapshot(true);
+    }
+
+    function removeLinkHistoryIdx(i) {
+      const it = (window.__linkHistoryItems || [])[i];
+      if (!it) return;
+      if (hasBridge() && window.AndroidBridge.removeContinueWatching) {
+        window.AndroidBridge.removeContinueWatching(it.url);
+      }
+      refreshSnapshot(true);
     }
 
     function toggleStreamFavIdx(i) {
@@ -2940,6 +3182,7 @@
       } else {
         renderIptvChannelList(window.__iptvItems, state.iptvHasMore);
       }
+      renderHome();
     }
 
     // ============ LOCAL VIDEOS ============
@@ -3037,6 +3280,7 @@
                 <div class="li-title">${res ? `<span class="tag vod">${res}</span>` : ''}${esc(v.title)}</div>
                 <div class="li-sub">${esc(v.folder)} • ${fmtSize(v.size)}${pct > 0 ? ` • ${pct}%` : ''}</div>
               </div>
+              <button class="more-btn" aria-label="More" onclick="event.stopPropagation();openMediaMenu('video',${i})">⋮</button>
             </div>`;
         }).join('');
       } else {
@@ -3054,8 +3298,11 @@
                 ${pct > 0 ? `<div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
               </div>
               <div class="vbody">
-                <div class="vtitle">${esc(v.title)}</div>
-                <div class="vmeta">${esc(v.folder)} • ${fmtSize(v.size)}</div>
+                <div class="vbody-main">
+                  <div class="vtitle">${esc(v.title)}</div>
+                  <div class="vmeta">${esc(v.folder)} • ${fmtSize(v.size)}</div>
+                </div>
+                <button class="more-btn" aria-label="More" onclick="event.stopPropagation();openMediaMenu('video',${i})">⋮</button>
               </div>
             </div>`;
         }).join('');
@@ -3247,8 +3494,78 @@
             <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.artist || 'Unknown')} • ${esc(t.folder || 'Music')} • ${fmtTime(t.durationMs)}</div>
           </div>
           <span style="color:var(--accent-2);font-weight:800;font-size:14px;">▶</span>
+          <button class="more-btn" aria-label="More" onclick="event.stopPropagation();openMediaMenu('audio',${idx})">⋮</button>
         </div>
       `).join('');
+    }
+
+    let __activeMediaMenu = null;
+    function openMediaMenu(kind, idx) {
+      const list = kind === 'audio' ? (window.__localAudio || []) : (window.__localVideos || []);
+      const item = list[idx];
+      if (!item) return;
+      __activeMediaMenu = { kind, idx, item };
+      const titleEl = document.getElementById('mm-title');
+      const subEl = document.getElementById('mm-sub');
+      if (titleEl) titleEl.textContent = item.title || 'Media';
+      if (subEl) {
+        const parts = [];
+        if (item.folder) parts.push(item.folder);
+        if (item.size) parts.push(fmtSize(item.size));
+        if (item.durationMs) parts.push(fmtTime(item.durationMs));
+        subEl.textContent = parts.join(' • ');
+      }
+      openModal('modal-media-menu');
+    }
+
+    function mediaMenuAction(action) {
+      const sel = __activeMediaMenu;
+      if (!sel || !sel.item) return;
+      const { kind, idx, item } = sel;
+      closeModal('modal-media-menu');
+      if (action === 'play') {
+        if (kind === 'audio') playAudioAt(idx);
+        else playLocalVideo(idx);
+      } else if (action === 'external') {
+        const mime = item.mimeType || (kind === 'audio' ? 'audio/*' : 'video/*');
+        if (hasBridge() && window.AndroidBridge.playExternal) {
+          window.AndroidBridge.playExternal(item.uri, item.title || 'Media', mime);
+        }
+      } else if (action === 'share') {
+        const mime = item.mimeType || (kind === 'audio' ? 'audio/*' : 'video/*');
+        if (hasBridge() && window.AndroidBridge.shareLocalMedia) {
+          window.AndroidBridge.shareLocalMedia(item.uri, mime, item.title || 'Media');
+        }
+      } else if (action === 'info') {
+        const rows = [
+          [t('info_name'), item.title || ''],
+          [t('info_folder'), item.folder || ''],
+          [t('info_size'), item.size ? fmtSize(item.size) : '—'],
+          [t('info_duration'), item.durationMs ? fmtTime(item.durationMs) : '—'],
+        ];
+        if (kind === 'video' && item.width && item.height) {
+          rows.push([t('info_resolution'), item.width + ' × ' + item.height]);
+        }
+        if (kind === 'audio') {
+          if (item.artist) rows.push([t('info_artist'), item.artist]);
+          if (item.album) rows.push([t('info_album'), item.album]);
+        }
+        rows.push([t('info_type'), item.mimeType || '—']);
+        if (item.dateModified) {
+          try { rows.push([t('info_modified'), new Date(item.dateModified).toLocaleString()]); } catch (e) {}
+        }
+        rows.push([t('info_uri'), item.uri || '']);
+        const body = document.getElementById('media-info-body');
+        if (body) {
+          body.innerHTML = rows.map(r => `<div class="info-row"><span class="info-k">${esc(r[0])}</span><span class="info-v">${esc(r[1])}</span></div>`).join('');
+        }
+        openModal('modal-media-info');
+      } else if (action === 'delete') {
+        if (!confirm(t('delete_confirm_prefix') + (item.title || '') + '?')) return;
+        if (hasBridge() && window.AndroidBridge.deleteLocalMedia) {
+          window.AndroidBridge.deleteLocalMedia(item.uri, kind);
+        }
+      }
     }
 
     function playAudioAt(idx) {
@@ -3704,6 +4021,14 @@
       if (event === 'audioPermission') {
         if (payload && payload.granted) scanAudio();
         else showToast(t('audio_perm_denied'));
+      }
+
+      if (event === 'mediaDeleted') {
+        if (payload && payload.ok) {
+          if (payload.kind === 'audio') scanAudio();
+          else scanLocal();
+          refreshSnapshot(true);
+        }
       }
 
       if (event === 'localAudio') {
