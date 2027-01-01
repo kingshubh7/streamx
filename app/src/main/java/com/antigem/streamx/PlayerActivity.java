@@ -180,7 +180,7 @@ public class PlayerActivity extends Activity {
                     updateBgPlayUi();
                 }
                 updateMediaNotification();
-                Toast.makeText(PlayerActivity.this, "🎧 Background Audio ON", Toast.LENGTH_SHORT).show();
+                Toast.makeText(PlayerActivity.this, Lang.tr(PlayerActivity.this, "🎧 Background Audio ON", "🎧 बैकग्राउंड ऑडियो चालू"), Toast.LENGTH_SHORT).show();
                 try {
                     moveTaskToBack(true);
                 } catch (Throwable ignored) {
@@ -386,6 +386,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Lang.init(this);
         SharedPreferences sp = getSharedPreferences(PREFS_PLAYER, MODE_PRIVATE);
         autoPlayNext = sp.getBoolean(KEY_AUTO_NEXT, true);
         bgPlayEnabled = sp.getBoolean(KEY_BG_PLAY, true);
@@ -393,7 +394,7 @@ public class PlayerActivity extends Activity {
 
         loadFromIntent(getIntent());
         if (streamUrl == null || streamUrl.isEmpty() || !SecurityStore.isAllowedMediaScheme(streamUrl)) {
-            Toast.makeText(this, "Unsupported or empty stream URL", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.tr(this, "Unsupported or empty stream URL", "असमर्थित या खाली स्ट्रीम URL"), Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -1050,7 +1051,7 @@ public class PlayerActivity extends Activity {
                     long target = (long) ((sb.getProgress() / 1000.0d) * totalLengthMs);
                     hasEnded = false;
                     hideUpNextCard();
-                    showLoading("Seeking...");
+                    showLoading(Lang.tr(PlayerActivity.this, "Seeking...", "आगे-पीछे किया जा रहा है..."));
                     mediaPlayer.setTime(target, true);
                 }
                 scheduleAutoHide();
@@ -1430,13 +1431,17 @@ public class PlayerActivity extends Activity {
                 resumeTimeMs = pos;
             }
         }
-        showLoading(useSwDecode ? "Switching to SW decode..." : "Switching to HW decode...");
+        showLoading(useSwDecode
+                ? Lang.tr(this, "Switching to SW decode...", "SW डिकोडिंग चालू हो रही है...")
+                : Lang.tr(this, "Switching to HW decode...", "HW डिकोडिंग चालू हो रही है..."));
         try {
             mediaPlayer.stop();
         } catch (Throwable ignored) {
         }
         playCurrentMedia();
-        showHud(useSwDecode ? "Decoder: SW (Software)" : "Decoder: HW (Hardware)");
+        showHud(useSwDecode
+                ? Lang.tr(this, "Decoder: SW (Software)", "डिकोडर: SW (सॉफ़्टवेयर)")
+                : Lang.tr(this, "Decoder: HW (Hardware)", "डिकोडर: HW (हार्डवेयर)"));
     }
 
     private void updateTimeLabels() {
@@ -1453,19 +1458,19 @@ public class PlayerActivity extends Activity {
 
     private void playPreviousInQueue() {
         if (!PlaybackQueue.hasPrev()) {
-            showHud("First item in queue");
+            showHud(Lang.tr(this, "First item in queue", "प्लेलिस्ट का पहला आइटम"));
             return;
         }
         savePlaybackProgress();
         PlaybackQueue.QueueItem item = PlaybackQueue.movePrev();
         if (item != null) {
-            switchToQueueItem(item, "⏮ Previous");
+            switchToQueueItem(item, Lang.tr(this, "⏮ Previous", "⏮ पिछला"));
         }
     }
 
     private void playNextInQueue(boolean fromAutoNext) {
         if (!PlaybackQueue.hasNext()) {
-            showHud("End of playlist");
+            showHud(Lang.tr(this, "End of playlist", "प्लेलिस्ट समाप्त"));
             return;
         }
         if (!fromAutoNext) {
@@ -1473,7 +1478,7 @@ public class PlayerActivity extends Activity {
         }
         PlaybackQueue.QueueItem item = PlaybackQueue.moveNext();
         if (item != null) {
-            switchToQueueItem(item, fromAutoNext ? "▶ Up Next" : "⏭ Next");
+            switchToQueueItem(item, fromAutoNext ? Lang.tr(this, "▶ Up Next", "▶ अगला आ रहा है") : Lang.tr(this, "⏭ Next", "⏭ अगला"));
         }
     }
 
@@ -1484,7 +1489,7 @@ public class PlayerActivity extends Activity {
         savePlaybackProgress();
         PlaybackQueue.QueueItem item = PlaybackQueue.moveTo(index);
         if (item != null) {
-            switchToQueueItem(item, "▶ Playing");
+            switchToQueueItem(item, Lang.tr(this, "▶ Playing", "▶ चल रहा है"));
         }
     }
 
@@ -1498,7 +1503,7 @@ public class PlayerActivity extends Activity {
         applyQueueItemFields(item);
         refreshMetadataAndQueueUi();
         showHud(toastLabel + "  (" + (PlaybackQueue.getCurrentIndex() + 1) + "/" + PlaybackQueue.size() + ")");
-        showLoading(isLiveStream ? "Tuning channel..." : "Loading video...");
+        showLoading(isLiveStream ? Lang.tr(this, "Tuning channel...", "चैनल ट्यून हो रहा है...") : Lang.tr(this, "Loading video...", "वीडियो लोड हो रहा है..."));
         if (mediaPlayer != null) {
             try {
                 mediaPlayer.stop();
@@ -1554,7 +1559,7 @@ public class PlayerActivity extends Activity {
             labels[i] = (i == cur ? "▶ " : (i + 1) + ". ") + it.title + (it.isLive ? " [LIVE]" : "");
         }
         darkDialog()
-                .setTitle("Playlist Queue (" + (cur + 1) + " / " + items.size() + ")")
+                .setTitle(Lang.tr(this, "Playlist Queue", "प्लेलिस्ट कतार") + " (" + (cur + 1) + " / " + items.size() + ")")
                 .setItems(labels, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -1562,7 +1567,7 @@ public class PlayerActivity extends Activity {
                         scheduleAutoHide();
                     }
                 })
-                .setNegativeButton("Close", new DialogInterface.OnClickListener() {
+                .setNegativeButton(Lang.tr(this, "Close", "बंद करें"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         scheduleAutoHide();
@@ -1578,7 +1583,9 @@ public class PlayerActivity extends Activity {
     }
 
     private void initLibVlcAndPlay() {
-        showLoading(isLiveStream ? "Tuning channel..." : "Buffering stream...");
+        showLoading(isLiveStream
+                ? Lang.tr(this, "Tuning channel...", "चैनल ट्यून हो रहा है...")
+                : Lang.tr(this, "Buffering stream...", "स्ट्रीम बफ़र हो रही है..."));
         ArrayList<String> opts = new ArrayList<>();
         opts.add(isLiveStream ? "--network-caching=2000" : "--network-caching=4000");
         opts.add("--file-caching=1500");
@@ -1624,7 +1631,9 @@ public class PlayerActivity extends Activity {
                 switch (type) {
                     case MediaPlayer.Event.Opening:
                         hasEnded = false;
-                        showLoading(isLiveStream ? "Connecting live..." : "Opening stream...");
+                        showLoading(isLiveStream
+                                ? Lang.tr(PlayerActivity.this, "Connecting live...", "लाइव कनेक्ट हो रहा है...")
+                                : Lang.tr(PlayerActivity.this, "Opening stream...", "स्ट्रीम खुल रही है..."));
                         break;
                     case MediaPlayer.Event.Buffering:
                         float buf = event.getBuffering();
@@ -1632,7 +1641,7 @@ public class PlayerActivity extends Activity {
                             seekBar.setSecondaryProgress(Math.round(buf * 10f));
                         }
                         if (buf < 99.5f) {
-                            showLoading(String.format(Locale.US, "Buffering %.0f%%", buf));
+                            showLoading(String.format(Locale.US, Lang.tr(PlayerActivity.this, "Buffering %.0f%%", "बफ़रिंग %.0f%%"), buf));
                         } else {
                             hideLoading();
                         }
@@ -1737,7 +1746,7 @@ public class PlayerActivity extends Activity {
             return;
         }
         if (!SecurityStore.isAllowedMediaScheme(streamUrl)) {
-            Toast.makeText(this, "Blocked unsupported stream URL", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.tr(this, "Blocked unsupported stream URL", "असमर्थित स्ट्रीम URL ब्लॉक किया गया"), Toast.LENGTH_SHORT).show();
             return;
         }
         closeLocalPfd();
@@ -1926,7 +1935,7 @@ public class PlayerActivity extends Activity {
             if (activeGesture == GESTURE_SEEK && pendingSeekTargetMs >= 0 && mediaPlayer != null) {
                 hasEnded = false;
                 hideUpNextCard();
-                showLoading("Seeking...");
+                showLoading(Lang.tr(this, "Seeking...", "आगे-पीछे किया जा रहा है..."));
                 mediaPlayer.setTime(pendingSeekTargetMs, true);
                 pendingSeekTargetMs = -1L;
                 activeGesture = GESTURE_NONE;
@@ -2044,7 +2053,7 @@ public class PlayerActivity extends Activity {
             });
         }
         darkDialog()
-                .setTitle("Audio Track & Options")
+                .setTitle(Lang.tr(this, "Audio Track & Options", "ऑडियो ट्रैक और विकल्प"))
                 .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -2052,7 +2061,7 @@ public class PlayerActivity extends Activity {
                         scheduleAutoHide();
                     }
                 })
-                .setNegativeButton("Close", new DialogInterface.OnClickListener() {
+                .setNegativeButton(Lang.tr(this, "Close", "बंद करें"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         scheduleAutoHide();
@@ -2158,7 +2167,7 @@ public class PlayerActivity extends Activity {
             });
         }
         darkDialog()
-                .setTitle("Subtitles / Captions")
+                .setTitle(Lang.tr(this, "Subtitles / Captions", "सबटाइटल / कैप्शन"))
                 .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -2166,7 +2175,7 @@ public class PlayerActivity extends Activity {
                         scheduleAutoHide();
                     }
                 })
-                .setNegativeButton("Close", new DialogInterface.OnClickListener() {
+                .setNegativeButton(Lang.tr(this, "Close", "बंद करें"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         scheduleAutoHide();
@@ -2188,7 +2197,7 @@ public class PlayerActivity extends Activity {
             intent.setType(mime);
             startActivityForResult(intent, requestCode);
         } catch (Throwable ignored) {
-            Toast.makeText(this, "Cannot open file picker", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.tr(this, "Cannot open file picker", "फ़ाइल पिकर नहीं खुल सका"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -2204,7 +2213,7 @@ public class PlayerActivity extends Activity {
         if (!isSub && !isAudio) {
             return;
         }
-        showHud(isSub ? "Loading caption..." : "Loading audio...");
+        showHud(isSub ? Lang.tr(this, "Loading caption...", "कैप्शन लोड हो रहा है...") : Lang.tr(this, "Loading audio...", "ऑडियो लोड हो रहा है..."));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -2224,10 +2233,10 @@ public class PlayerActivity extends Activity {
                             int type = isSub ? IMedia.Slave.Type.Subtitle : IMedia.Slave.Type.Audio;
                             boolean ok = mediaPlayer.addSlave(type, localUri, true);
                             if (ok) {
-                                showHud((isSub ? "Caption: " : "Audio: ") + finalName);
+                                showHud((isSub ? Lang.tr(PlayerActivity.this, "Caption: ", "कैप्शन: ") : Lang.tr(PlayerActivity.this, "Audio: ", "ऑडियो: ")) + finalName);
                             } else {
                                 Toast.makeText(PlayerActivity.this,
-                                        "Could not attach file: " + finalName, Toast.LENGTH_SHORT).show();
+                                        Lang.tr(PlayerActivity.this, "Could not attach file: ", "फ़ाइल जोड़ी नहीं जा सकी: ") + finalName, Toast.LENGTH_SHORT).show();
                             }
                         }
                     });
@@ -2237,7 +2246,7 @@ public class PlayerActivity extends Activity {
                         public void run() {
                             if (isAlive()) {
                                 Toast.makeText(PlayerActivity.this,
-                                        "File load failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                        Lang.tr(PlayerActivity.this, "File load failed: ", "फ़ाइल लोड विफल: ") + e.getMessage(), Toast.LENGTH_LONG).show();
                             }
                         }
                     });
@@ -2293,7 +2302,11 @@ public class PlayerActivity extends Activity {
     }
 
     private void openTelegramExtrasPicker(final String kind) {
-        Toast.makeText(this, "Checking Telegram chat for " + kind + " files...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this,
+                Lang.tr(this,
+                        "Checking Telegram chat for " + kind + " files...",
+                        "Telegram चैट में " + ("subtitle".equals(kind) ? "सबटाइटल" : "ऑडियो") + " फ़ाइलें खोजी जा रही हैं..."),
+                Toast.LENGTH_SHORT).show();
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -2342,7 +2355,10 @@ public class PlayerActivity extends Activity {
                             }
                             if (items == null || items.length() == 0) {
                                 Toast.makeText(PlayerActivity.this,
-                                        "Is chat me koi " + kind + " file nahi mili.", Toast.LENGTH_LONG).show();
+                                        Lang.tr(PlayerActivity.this,
+                                                "No " + kind + " files found in this chat.",
+                                                "इस चैट में कोई " + ("subtitle".equals(kind) ? "सबटाइटल" : "ऑडियो") + " फ़ाइल नहीं मिली।"),
+                                        Toast.LENGTH_LONG).show();
                                 return;
                             }
                             showTelegramExtrasList(kind, items);
@@ -2390,7 +2406,9 @@ public class PlayerActivity extends Activity {
             labels[i] = it.optString("fileName", "File") + " (" + it.optString("sizeFormatted", "") + ")";
         }
         darkDialog()
-                .setTitle("Select Telegram " + ("subtitle".equals(kind) ? "Caption" : "Audio"))
+                .setTitle(Lang.tr(this,
+                        "Select Telegram " + ("subtitle".equals(kind) ? "Caption" : "Audio"),
+                        "Telegram " + ("subtitle".equals(kind) ? "कैप्शन" : "ऑडियो") + " चुनें"))
                 .setItems(labels, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -2405,13 +2423,13 @@ public class PlayerActivity extends Activity {
                         }
                         if ("audio".equals(kind)) {
                             boolean ok = mediaPlayer.addSlave(IMedia.Slave.Type.Audio, Uri.parse(url), true);
-                            showHud(ok ? ("Audio: " + name) : "Audio attach failed");
+                            showHud(ok ? (Lang.tr(PlayerActivity.this, "Audio: ", "ऑडियो: ") + name) : Lang.tr(PlayerActivity.this, "Audio attach failed", "ऑडियो जोड़ा नहीं जा सका"));
                         } else {
                             downloadAndAttachTelegramSubtitle(url, name);
                         }
                     }
                 })
-                .setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+                .setNegativeButton(Lang.tr(this, "Cancel", "रद्द करें"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         scheduleAutoHide();
@@ -2491,7 +2509,7 @@ public class PlayerActivity extends Activity {
                         public void run() {
                             if (isAlive()) {
                                 Toast.makeText(PlayerActivity.this,
-                                        "Caption download failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                        Lang.tr(PlayerActivity.this, "Caption download failed: ", "कैप्शन डाउनलोड विफल: ") + e.getMessage(), Toast.LENGTH_LONG).show();
                             }
                         }
                     });
@@ -2544,7 +2562,7 @@ public class PlayerActivity extends Activity {
         long target = Math.max(0L, Math.min(totalLengthMs, currentTimeMs + deltaMs));
         hasEnded = false;
         hideUpNextCard();
-        showLoading("Seeking...");
+        showLoading(Lang.tr(this, "Seeking...", "आगे-पीछे किया जा रहा है..."));
         mediaPlayer.setTime(target, true);
     }
 
@@ -2689,9 +2707,13 @@ public class PlayerActivity extends Activity {
         updateBgPlayUi();
         updatePipParams();
         updateMediaNotification();
-        showHud(bgPlayEnabled ? "🎧 Background Play: ON" : "🎧 Background Play: OFF");
+        showHud(bgPlayEnabled
+                ? Lang.tr(this, "🎧 Background Play: ON", "🎧 बैकग्राउंड प्ले: चालू")
+                : Lang.tr(this, "🎧 Background Play: OFF", "🎧 बैकग्राउंड प्ले: बंद"));
         if (bgPlayEnabled) {
-            Toast.makeText(this, "Background play ON: Home dabane par audio chalta rahega", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,
+                    Lang.tr(this, "Background play ON: audio keeps playing when you leave the app", "बैकग्राउंड प्ले चालू: ऐप बंद करने पर भी ऑडियो चलता रहेगा"),
+                    Toast.LENGTH_SHORT).show();
         } else if (!isCurrentlyInPip()) {
             MediaPlaybackService.stopServiceSafe(this);
         }
@@ -2717,7 +2739,7 @@ public class PlayerActivity extends Activity {
         try {
             final Equalizer eq = getOrCreateEqualizer();
             if (eq == null) {
-                Toast.makeText(this, "Equalizer is device par available nahi hai", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Lang.tr(this, "Equalizer is not available on this device", "इस डिवाइस पर इक्वलाइज़र उपलब्ध नहीं है"), Toast.LENGTH_SHORT).show();
                 return;
             }
             final short numBands = eq.getNumberOfBands();
@@ -2731,7 +2753,7 @@ public class PlayerActivity extends Activity {
             container.setBackgroundColor(-15723482);
 
             TextView hint = new TextView(this);
-            hint.setText("Preset choose karein ya bands adjust karein");
+            hint.setText(Lang.tr(this, "Choose a preset or adjust the bands", "प्रीसेट चुनें या बैंड समायोजित करें"));
             hint.setTextColor(-3418655);
             hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
             container.addView(hint);
@@ -2846,15 +2868,15 @@ public class PlayerActivity extends Activity {
             ScrollView sv = new ScrollView(this);
             sv.addView(container);
             darkDialog()
-                    .setTitle("🎚 Equalizer")
+                    .setTitle(Lang.tr(this, "🎚 Equalizer", "🎚 इक्वलाइज़र"))
                     .setView(sv)
-                    .setPositiveButton("Done", new DialogInterface.OnClickListener() {
+                    .setPositiveButton(Lang.tr(this, "Done", "पूर्ण"), new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             scheduleAutoHide();
                         }
                     })
-                    .setNeutralButton("Reset Flat", new DialogInterface.OnClickListener() {
+                    .setNeutralButton(Lang.tr(this, "Reset Flat", "रीसेट करें"), new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             for (short b = 0; b < numBands; b++) {
@@ -2874,7 +2896,7 @@ public class PlayerActivity extends Activity {
                     })
                     .show();
         } catch (Throwable t) {
-            Toast.makeText(this, "Equalizer error: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Lang.tr(this, "Equalizer error: ", "इक्वलाइज़र त्रुटि: ") + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -2946,24 +2968,26 @@ public class PlayerActivity extends Activity {
         if (currentRenderer != null) {
             final String name = currentRenderer.displayName != null ? currentRenderer.displayName : "Chromecast";
             darkDialog()
-                    .setTitle("Cast Stream Error")
-                    .setMessage(name + " par stream play nahi ho payi. Phone aur TV ek hi Wi-Fi par hone chahiye. Phone par wapas chalayein ya retry karein?")
-                    .setPositiveButton("Phone par chalayein", new DialogInterface.OnClickListener() {
+                    .setTitle(Lang.tr(this, "Cast Stream Error", "कास्ट स्ट्रीम त्रुटि"))
+                    .setMessage(Lang.tr(this,
+                            "Could not play stream on " + name + ". Phone and TV must be on the same Wi-Fi. Play back on this phone or retry?",
+                            name + " पर स्ट्रीम नहीं चल सकी। फ़ोन और टीवी एक ही Wi-Fi पर होने चाहिए। फ़ोन पर वापस चलाएँ या पुनः प्रयास करें?"))
+                    .setPositiveButton(Lang.tr(this, "Play on Phone", "फ़ोन पर चलाएँ"), new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             castTo(null);
                         }
                     })
-                    .setNeutralButton("Retry Cast", new DialogInterface.OnClickListener() {
+                    .setNeutralButton(Lang.tr(this, "Retry Cast", "पुनः कास्ट करें"), new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             if (mediaPlayer != null && libVlc != null) {
-                                showLoading("Connecting to " + name + "...");
+                                showLoading(Lang.tr(PlayerActivity.this, "Connecting to ", "कनेक्ट हो रहा है: ") + name + "...");
                                 playCurrentMedia();
                             }
                         }
                     })
-                    .setNegativeButton("Close", new DialogInterface.OnClickListener() {
+                    .setNegativeButton(Lang.tr(this, "Close", "बंद करें"), new DialogInterface.OnClickListener() {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             finish();
@@ -2973,9 +2997,11 @@ public class PlayerActivity extends Activity {
             return;
         }
         AlertDialog.Builder b = darkDialog()
-                .setTitle("Stream Interrupted")
-                .setMessage("Video stream load nahi ho payi. Retry karein ya external VLC app me open karein?")
-                .setPositiveButton("Retry", new DialogInterface.OnClickListener() {
+                .setTitle(Lang.tr(this, "Stream Interrupted", "स्ट्रीम बाधित हुई"))
+                .setMessage(Lang.tr(this,
+                        "Could not load the video stream. Retry or open in an external VLC app?",
+                        "वीडियो स्ट्रीम लोड नहीं हो सकी। पुनः प्रयास करें या बाहरी VLC ऐप में खोलें?"))
+                .setPositiveButton(Lang.tr(this, "Retry", "पुनः प्रयास"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         if (mediaPlayer != null && libVlc != null) {
@@ -2983,21 +3009,21 @@ public class PlayerActivity extends Activity {
                         }
                     }
                 })
-                .setNegativeButton("Close", new DialogInterface.OnClickListener() {
+                .setNegativeButton(Lang.tr(this, "Close", "बंद करें"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         finish();
                     }
                 });
         if (PlaybackQueue.hasNext()) {
-            b.setNeutralButton("Skip to Next", new DialogInterface.OnClickListener() {
+            b.setNeutralButton(Lang.tr(this, "Skip to Next", "अगले पर जाएँ"), new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     playNextInQueue(false);
                 }
             });
         } else {
-            b.setNeutralButton("Open External VLC", new DialogInterface.OnClickListener() {
+            b.setNeutralButton(Lang.tr(this, "Open External VLC", "बाहरी VLC खोलें"), new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface dialog, int which) {
                     openInExternalPlayer();
@@ -3009,7 +3035,7 @@ public class PlayerActivity extends Activity {
 
     private void openInExternalPlayer() {
         if (!SecurityStore.isAllowedMediaScheme(streamUrl)) {
-            Toast.makeText(this, "Unsupported stream URL", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.tr(this, "Unsupported stream URL", "असमर्थित स्ट्रीम URL"), Toast.LENGTH_SHORT).show();
             return;
         }
         try {
@@ -3022,9 +3048,9 @@ public class PlayerActivity extends Activity {
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(Uri.parse(streamUrl), safeMime);
             intent.putExtra("title", videoTitle);
-            startActivity(Intent.createChooser(intent, "Stream with External Player"));
+            startActivity(Intent.createChooser(intent, Lang.tr(this, "Stream with External Player", "बाहरी प्लेयर में चलाएँ")));
         } catch (Exception ignored) {
-            Toast.makeText(this, "No external video player found", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Lang.tr(this, "No external video player found", "कोई बाहरी वीडियो प्लेयर नहीं मिला"), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -3314,7 +3340,7 @@ public class PlayerActivity extends Activity {
             isEnteringPip = false;
             shouldResumeAfterPipEnter = false;
             handler.removeCallbacks(clearEnteringPipTask);
-            Toast.makeText(this, "PiP mode unavailable on this device", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.tr(this, "PiP mode unavailable on this device", "इस डिवाइस पर PiP मोड उपलब्ध नहीं है"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -3554,7 +3580,9 @@ public class PlayerActivity extends Activity {
                                             }
                                             if (isAlive()) {
                                                 Toast.makeText(PlayerActivity.this,
-                                                        "Cast device disconnected — phone par wapas chal raha hai",
+                                                        Lang.tr(PlayerActivity.this,
+                                                                "Cast device disconnected — resuming on phone",
+                                                                "कास्ट डिवाइस डिस्कनेक्ट हो गया — फ़ोन पर वापस चल रहा है"),
                                                         Toast.LENGTH_SHORT).show();
                                             }
                                         }
@@ -3581,7 +3609,9 @@ public class PlayerActivity extends Activity {
         stopRendererDiscovery(false);
         startRendererDiscovery();
         refreshCastDialog();
-        Toast.makeText(this, "Chromecast devices scan kar raha hoon...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this,
+                Lang.tr(this, "Scanning for Chromecast devices...", "Chromecast डिवाइस खोजे जा रहे हैं..."),
+                Toast.LENGTH_SHORT).show();
     }
 
     private void stopRendererDiscovery(boolean releaseAll) {
@@ -3643,15 +3673,15 @@ public class PlayerActivity extends Activity {
         }
         castDialogItems.clear();
         castDialogAdapter.clear();
-        castDialogAdapter.add("📱 This phone" + (currentRenderer == null ? "   ✓" : ""));
+        castDialogAdapter.add(Lang.tr(this, "📱 This phone", "📱 यह फ़ोन") + (currentRenderer == null ? "   ✓" : ""));
         for (RendererItem r : renderers) {
             castDialogItems.add(r);
             String label = (r.displayName == null || r.displayName.isEmpty()) ? r.name : r.displayName;
             castDialogAdapter.add("📺 " + label + (r == currentRenderer ? "   ✓" : ""));
         }
         castDialog.setTitle(castDialogItems.isEmpty()
-                ? "Chromecast dhoondh raha hoon... (same Wi-Fi)"
-                : "Cast to");
+                ? Lang.tr(this, "Searching for Chromecast... (same Wi-Fi)", "Chromecast खोज रहे हैं... (एक ही Wi-Fi)")
+                : Lang.tr(this, "Cast to", "कास्ट करें"));
         castDialogAdapter.notifyDataSetChanged();
     }
 
@@ -3663,7 +3693,9 @@ public class PlayerActivity extends Activity {
         startRendererDiscovery();
         castDialogAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<String>());
         castDialog = darkDialog()
-                .setTitle(renderers.isEmpty() ? "Chromecast dhoondh raha hoon... (same Wi-Fi)" : "Cast to")
+                .setTitle(renderers.isEmpty()
+                        ? Lang.tr(this, "Searching for Chromecast... (same Wi-Fi)", "Chromecast खोज रहे हैं... (एक ही Wi-Fi)")
+                        : Lang.tr(this, "Cast to", "कास्ट करें"))
                 .setAdapter(castDialogAdapter, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
@@ -3677,14 +3709,14 @@ public class PlayerActivity extends Activity {
                         }
                     }
                 })
-                .setNeutralButton("Refresh", new DialogInterface.OnClickListener() {
+                .setNeutralButton(Lang.tr(this, "Refresh", "रीफ़्रेश"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         restartRendererDiscovery();
                         showCastDialog();
                     }
                 })
-                .setNegativeButton("Close", new DialogInterface.OnClickListener() {
+                .setNegativeButton(Lang.tr(this, "Close", "बंद करें"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         scheduleAutoHide();
@@ -3718,7 +3750,9 @@ public class PlayerActivity extends Activity {
             resumeTimeMs = pos;
         }
         String label = (item == null || item.displayName == null) ? "Chromecast" : item.displayName;
-        showLoading(item == null ? "Phone par wapas..." : ("Connecting to " + label + "..."));
+        showLoading(item == null
+                ? Lang.tr(this, "Returning to phone...", "फ़ोन पर वापस लौट रहे हैं...")
+                : (Lang.tr(this, "Connecting to ", "कनेक्ट हो रहा है: ") + label + "..."));
         try {
             mediaPlayer.stop();
             mediaPlayer.setRenderer(item);
@@ -3737,7 +3771,9 @@ public class PlayerActivity extends Activity {
                 playCurrentMedia();
             } catch (Throwable ignored2) {
             }
-            Toast.makeText(this, "Cast failed — phone par wapas chal raha hai", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,
+                    Lang.tr(this, "Cast failed — resuming on phone", "कास्ट विफल — फ़ोन पर वापस चल रहा है"),
+                    Toast.LENGTH_SHORT).show();
         }
     }
 

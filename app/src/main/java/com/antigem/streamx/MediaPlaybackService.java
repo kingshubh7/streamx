@@ -114,8 +114,12 @@ public class MediaPlaybackService extends Service {
                 return;
             }
             NotificationChannel ch = new NotificationChannel(
-                    CHANNEL_ID, "StreamX Playback", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("StreamX media controls & background playback");
+                    CHANNEL_ID,
+                    Lang.tr(context, "StreamX Playback", "StreamX प्लेबैक"),
+                    NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(Lang.tr(context,
+                    "StreamX media controls & background playback",
+                    "StreamX मीडिया नियंत्रण और बैकग्राउंड प्लेबैक"));
             ch.setShowBadge(false);
             nm.createNotificationChannel(ch);
         } catch (Throwable ignored) {
@@ -141,7 +145,9 @@ public class MediaPlaybackService extends Service {
                 context, 203, new Intent(ACTION_PIP_NEXT).setPackage(context.getPackageName()), piFlags);
 
         String safeTitle = (title == null || title.isEmpty()) ? "StreamX" : title;
-        String safeSub = (subtitle == null || subtitle.isEmpty()) ? (playing ? "Playing" : "Paused") : subtitle;
+        String safeSub = (subtitle == null || subtitle.isEmpty())
+                ? (playing ? Lang.tr(context, "Playing", "चल रहा है") : Lang.tr(context, "Paused", "रुका हुआ"))
+                : subtitle;
 
         Notification.MediaStyle style = new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2);
         if (token != null) {
@@ -153,7 +159,7 @@ public class MediaPlaybackService extends Service {
                 : new Notification.Builder(context);
 
         int playPauseIcon = playing ? R.drawable.ic_pip_pause : R.drawable.ic_pip_play;
-        String playPauseLabel = playing ? "Pause" : "Play";
+        String playPauseLabel = playing ? Lang.tr(context, "Pause", "रोकें") : Lang.tr(context, "Play", "चलाएँ");
 
         builder.setSmallIcon(R.drawable.ic_pip_play)
                 .setContentTitle(safeTitle)
@@ -166,11 +172,11 @@ public class MediaPlaybackService extends Service {
 
         if (Build.VERSION.SDK_INT >= 23) {
             builder.addAction(new Notification.Action.Builder(
-                    Icon.createWithResource(context, R.drawable.ic_pip_bg), "BG", bgPi).build());
+                    Icon.createWithResource(context, R.drawable.ic_pip_bg), Lang.tr(context, "BG", "बैकग्राउंड"), bgPi).build());
             builder.addAction(new Notification.Action.Builder(
                     Icon.createWithResource(context, playPauseIcon), playPauseLabel, togglePi).build());
             builder.addAction(new Notification.Action.Builder(
-                    Icon.createWithResource(context, R.drawable.ic_pip_next), "Next", nextPi).build());
+                    Icon.createWithResource(context, R.drawable.ic_pip_next), Lang.tr(context, "Next", "अगला"), nextPi).build());
         }
         return builder.build();
     }

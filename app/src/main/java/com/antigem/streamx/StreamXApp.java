@@ -11,6 +11,7 @@ public class StreamXApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        Lang.init(this);
         installCrashHandlerOnce();
     }
 

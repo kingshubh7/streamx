@@ -99,20 +99,20 @@
 <body>
   <div class="card">
     <div class="badge">▶</div>
-    <h1>Streaming Server Offline</h1>
-    <p>StreamX server abhi reachable nahi hai. Agar aap Termux me local server chala rahe hain toh pehle backend start karein, ya apna Cloud Server URL enter karein.</p>
+    <h1 id="off-title">Streaming Server Offline</h1>
+    <p id="off-desc">The StreamX server is currently unreachable. If you run the local server in Termux, start the backend first, or enter your Cloud Server URL below.</p>
 
     <div class="box">
-      <strong>Termux Local Server Command:</strong>
+      <strong id="off-cmd-label">Termux Local Server Command:</strong>
       <code>cd &lt;streamx-backend-dir&gt; &amp;&amp; pnpm start</code>
     </div>
 
-    <label for="server-url">Server URL (Localhost or Cloud HTTPS)</label>
+    <label id="off-url-label" for="server-url">Server URL (Localhost or Cloud HTTPS)</label>
     <input id="server-url" type="url" placeholder="http://localhost:3490" />
 
     <div class="row">
-      <button onclick="saveAndConnect()">Save &amp; Connect</button>
-      <button class="sec" onclick="goHub()">← Back to Hub</button>
+      <button id="off-save" onclick="saveAndConnect()">Save &amp; Connect</button>
+      <button id="off-hub" class="sec" onclick="goHub()">← Back to Hub</button>
     </div>
   </div>
 
@@ -123,6 +123,24 @@
         input.value = window.AndroidBridge.getServerUrl();
       } else {
         input.value = "http://localhost:3490";
+      }
+      var lang = "en";
+      try {
+        if (window.AndroidBridge && window.AndroidBridge.getLanguage) {
+          lang = window.AndroidBridge.getLanguage() === "hi" ? "hi" : "en";
+        } else {
+          lang = localStorage.getItem("sx_lang") === "hi" ? "hi" : "en";
+        }
+      } catch (e) {}
+      if (lang === "hi") {
+        document.documentElement.lang = "hi";
+        document.title = "StreamX — सर्वर सेटअप";
+        document.getElementById("off-title").textContent = "स्ट्रीमिंग सर्वर ऑफ़लाइन है";
+        document.getElementById("off-desc").textContent = "StreamX सर्वर अभी उपलब्ध नहीं है। यदि आप Termux में स्थानीय सर्वर चला रहे हैं, तो पहले बैकएंड शुरू करें या नीचे अपना क्लाउड सर्वर URL दर्ज करें।";
+        document.getElementById("off-cmd-label").textContent = "Termux स्थानीय सर्वर कमांड:";
+        document.getElementById("off-url-label").textContent = "सर्वर URL (लोकलहोस्ट या क्लाउड HTTPS)";
+        document.getElementById("off-save").textContent = "सहेजें और कनेक्ट करें";
+        document.getElementById("off-hub").textContent = "← होम पर वापस";
       }
     })();
 

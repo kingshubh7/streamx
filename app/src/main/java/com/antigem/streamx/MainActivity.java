@@ -87,6 +87,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Lang.init(this);
         showCrashReportIfAny();
         applySystemBarColors();
         if (Build.VERSION.SDK_INT >= 33 && backInvokedCallback != null) {
@@ -214,7 +215,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         hubBackPill = new Button(this);
-        hubBackPill.setText("⌂ Hub");
+        hubBackPill.setText(Lang.tr(this, "⌂ Hub", "⌂ होम"));
         hubBackPill.setAllCaps(false);
         hubBackPill.setTextColor(-1);
         hubBackPill.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
@@ -364,9 +365,9 @@ public class MainActivity extends Activity {
                 tv.setText(last);
                 sv.addView(tv);
                 new AlertDialog.Builder(this)
-                        .setTitle("StreamX crash report")
+                        .setTitle(Lang.tr(this, "StreamX crash report", "StreamX क्रैश रिपोर्ट"))
                         .setView(sv)
-                        .setPositiveButton("OK", null)
+                        .setPositiveButton(Lang.tr(this, "OK", "ठीक है"), null)
                         .show();
             }
         } catch (Throwable ignored) {
@@ -693,7 +694,7 @@ public class MainActivity extends Activity {
             String authToken,
             boolean useExistingQueue) {
         if (!SecurityStore.isAllowedMediaScheme(url)) {
-            Toast.makeText(this, "Unsupported stream URL scheme", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.tr(this, "Unsupported stream URL scheme", "असमर्थित स्ट्रीम URL स्कीम"), Toast.LENGTH_SHORT).show();
             return;
         }
         String baseUrl = (serverBaseUrl == null || serverBaseUrl.isEmpty()) ? getSavedServerUrl() : serverBaseUrl;
@@ -725,13 +726,13 @@ public class MainActivity extends Activity {
 
     private void openInExternalBrowser(String url) {
         if (!SecurityStore.isHttpOrHttps(url)) {
-            Toast.makeText(this, "Blocked unsupported URL", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.tr(this, "Blocked unsupported URL", "असमर्थित URL ब्लॉक किया गया"), Toast.LENGTH_SHORT).show();
             return;
         }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim())));
         } catch (Exception ignored) {
-            Toast.makeText(this, "Cannot open URL: " + url, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.tr(this, "Cannot open URL: ", "URL नहीं खुल सका: ") + url, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -838,7 +839,7 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    Toast.makeText(MainActivity.this, "Saved server: " + normalized, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Saved server: ", "सर्वर सहेजा गया: ") + normalized, Toast.LENGTH_SHORT).show();
                     if (showingTelegram || showingOffline) {
                         loadConfiguredServer();
                     }
@@ -995,7 +996,7 @@ public class MainActivity extends Activity {
                                 cur.userAgent, cur.referer, cur.thumbnail, cur.isLive, cur.resumeMs,
                                 cur.chatId, cur.serverBaseUrl, cur.authToken, true);
                     } catch (Throwable t) {
-                        Toast.makeText(MainActivity.this, "Cannot play queue: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Cannot play queue: ", "प्लेलिस्ट नहीं चल सकी: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 }
             });
@@ -1025,7 +1026,7 @@ public class MainActivity extends Activity {
                                 cur.userAgent, cur.referer, cur.thumbnail, cur.isLive, cur.resumeMs,
                                 cur.chatId, cur.serverBaseUrl, cur.authToken, true);
                     } catch (Throwable t) {
-                        Toast.makeText(MainActivity.this, "Cannot play media: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Cannot play media: ", "मीडिया नहीं चल सका: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 }
             });
@@ -1060,7 +1061,7 @@ public class MainActivity extends Activity {
                         launchPlayer(url, title, subtitle, mime, sourceType, ua, ref, thumb, isLive, resumeMs,
                                 "me", getSavedServerUrl(), "");
                     } catch (Throwable t) {
-                        Toast.makeText(MainActivity.this, "Cannot play media: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Cannot play media: ", "मीडिया नहीं चल सका: ") + t.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 }
             });
@@ -1075,7 +1076,7 @@ public class MainActivity extends Activity {
                 @Override
                 public void run() {
                     if (!SecurityStore.isAllowedMediaScheme(url)) {
-                        Toast.makeText(MainActivity.this, "Unsupported stream URL", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Unsupported stream URL", "असमर्थित स्ट्रीम URL"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     try {
@@ -1087,10 +1088,10 @@ public class MainActivity extends Activity {
                         if (title != null) {
                             intent.putExtra("title", title);
                         }
-                        startActivity(Intent.createChooser(intent, "Stream with External Player (VLC / MX)"));
+                        startActivity(Intent.createChooser(intent, Lang.tr(MainActivity.this, "Stream with External Player (VLC / MX)", "बाहरी प्लेयर में चलाएँ (VLC / MX)")));
                     } catch (Exception ignored) {
                         Toast.makeText(MainActivity.this,
-                                "No external video player found (install VLC or MX Player)",
+                                Lang.tr(MainActivity.this, "No external video player found (install VLC or MX Player)", "कोई बाहरी वीडियो प्लेयर नहीं मिला (VLC या MX Player इंस्टॉल करें)"),
                                 Toast.LENGTH_LONG).show();
                     }
                 }
@@ -1122,7 +1123,31 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    Toast.makeText(MainActivity.this, "Copied!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Copied!", "कॉपी हो गया!"), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getLanguage() {
+            if (!isOfflineOrHubContext()) {
+                return "en";
+            }
+            return Lang.get(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setLanguage(final String code) {
+            if (!isTrustedHubContext()) {
+                return;
+            }
+            Lang.set(MainActivity.this, code);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (hubBackPill != null) {
+                        hubBackPill.setText(Lang.tr(MainActivity.this, "⌂ Hub", "⌂ होम"));
+                    }
                 }
             });
         }
@@ -1141,6 +1166,7 @@ public class MainActivity extends Activity {
                 out.put("serverUrl", getSavedServerUrl());
                 out.put("hasStoragePerm", hasVideoPermission());
                 out.put("version", getAppVersionName());
+                out.put("appLang", Lang.get(MainActivity.this));
                 return out.toString();
             } catch (Throwable ignored) {
                 return "{}";
@@ -1274,7 +1300,7 @@ public class MainActivity extends Activity {
                 public void run() {
                     String target = (url == null || url.trim().isEmpty()) ? "https://music.youtube.com" : url.trim();
                     if (!SecurityStore.isHttpOrHttps(target)) {
-                        Toast.makeText(MainActivity.this, "Blocked unsupported URL", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Blocked unsupported URL", "असमर्थित URL ब्लॉक किया गया"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     try {
@@ -1289,7 +1315,7 @@ public class MainActivity extends Activity {
                                         || target.contains("primevideo.com"));
                         startActivity(intent);
                     } catch (Throwable ignored) {
-                        Toast.makeText(MainActivity.this, "Cannot open in-app player", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Cannot open in-app player", "इन-ऐप प्लेयर नहीं खुल सका"), Toast.LENGTH_SHORT).show();
                     }
                 }
             });
@@ -1314,7 +1340,9 @@ public class MainActivity extends Activity {
                     }
                     String label = appName == null ? "App" : appName;
                     Toast.makeText(MainActivity.this,
-                            label + " installed nahi hai — In-App Web khol raha hai",
+                            Lang.tr(MainActivity.this,
+                                    label + " is not installed — opening in-app web",
+                                    label + " इंस्टॉल नहीं है — इन-ऐप वेब खुल रहा है"),
                             Toast.LENGTH_SHORT).show();
                     openMusicWeb(fallbackUrl, label);
                 }
@@ -1359,7 +1387,7 @@ public class MainActivity extends Activity {
                         intent.setType("video/*");
                         startActivityForResult(intent, REQ_PICK_VIDEO);
                     } catch (Throwable ignored) {
-                        Toast.makeText(MainActivity.this, "Cannot open file picker", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Cannot open file picker", "फ़ाइल पिकर नहीं खुल सका"), Toast.LENGTH_SHORT).show();
                     }
                 }
             });
@@ -1379,7 +1407,7 @@ public class MainActivity extends Activity {
                         intent.setType("audio/*");
                         startActivityForResult(intent, REQ_PICK_AUDIO);
                     } catch (Throwable ignored) {
-                        Toast.makeText(MainActivity.this, "Cannot open audio picker", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Cannot open audio picker", "ऑडियो पिकर नहीं खुल सका"), Toast.LENGTH_SHORT).show();
                     }
                 }
             });
@@ -1427,7 +1455,7 @@ public class MainActivity extends Activity {
                         intent.setType("*/*");
                         startActivityForResult(intent, REQ_PICK_M3U);
                     } catch (Throwable ignored) {
-                        Toast.makeText(MainActivity.this, "Cannot open file picker", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(MainActivity.this, Lang.tr(MainActivity.this, "Cannot open file picker", "फ़ाइल पिकर नहीं खुल सका"), Toast.LENGTH_SHORT).show();
                     }
                 }
             });

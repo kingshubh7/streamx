@@ -361,7 +361,9 @@ public final class NativeSourcesHelper {
                 }
             }
             if (bestName == null) {
-                throw new Exception("Is item mein direct MP4 stream nahi mili");
+                throw new Exception(Lang.tr(
+                        "No direct MP4 stream found for this item",
+                        "इस आइटम में कोई सीधा MP4 स्ट्रीम नहीं मिला"));
             }
             StringBuilder encodedPath = new StringBuilder();
             String[] parts = bestName.split("/");
@@ -503,10 +505,13 @@ public final class NativeSourcesHelper {
         try {
             String server = normalizeBaseUrl(rawUrl);
             if (server.isEmpty()) {
-                throw new Exception("Server URL daalein (e.g. http://192.168.1.5:8096)");
+                throw new Exception(Lang.tr(
+                        context,
+                        "Please enter a Server URL (e.g. http://192.168.1.5:8096)",
+                        "कृपया सर्वर URL दर्ज करें (जैसे http://192.168.1.5:8096)"));
             }
             if (user == null || user.trim().isEmpty()) {
-                throw new Exception("Username daalein");
+                throw new Exception(Lang.tr(context, "Please enter a username", "कृपया उपयोगकर्ता नाम दर्ज करें"));
             }
             JSONObject payload = new JSONObject();
             payload.put("Username", user.trim());
@@ -518,7 +523,10 @@ public final class NativeSourcesHelper {
             String userId = userObj != null ? userObj.optString("Id", "") : "";
             String userName = userObj != null ? userObj.optString("Name", user.trim()) : user.trim();
             if (token.isEmpty() || userId.isEmpty()) {
-                throw new Exception("Login failed — token/userId nahi mila");
+                throw new Exception(Lang.tr(
+                        context,
+                        "Login failed — missing token or user ID",
+                        "लॉगिन विफल — टोकन या उपयोगकर्ता आईडी नहीं मिली"));
             }
             String serverName = "Jellyfin";
             try {

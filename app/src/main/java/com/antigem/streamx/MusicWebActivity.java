@@ -108,13 +108,14 @@ public class MusicWebActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Lang.init(this);
         bgPlayEnabled = getSharedPreferences(PREFS_WEB, MODE_PRIVATE).getBoolean(KEY_WEB_BG, true);
         Intent intent = getIntent();
         String urlExtra = intent.getStringExtra("url");
         if (urlExtra != null && !urlExtra.trim().isEmpty()) {
             String candidate = urlExtra.trim();
             if (!SecurityStore.isHttpOrHttps(candidate)) {
-                Toast.makeText(this, "Blocked unsupported URL scheme", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Lang.tr(this, "Blocked unsupported URL scheme", "असमर्थित URL स्कीम ब्लॉक की गई"), Toast.LENGTH_SHORT).show();
                 finish();
                 return;
             }
@@ -184,7 +185,9 @@ public class MusicWebActivity extends Activity {
                 }
                 Toast.makeText(
                         MusicWebActivity.this,
-                        bgPlayEnabled ? "Background Audio ON" : "Background Audio OFF (PiP mode)",
+                        bgPlayEnabled
+                                ? Lang.tr(MusicWebActivity.this, "Background Audio ON", "बैकग्राउंड ऑडियो चालू")
+                                : Lang.tr(MusicWebActivity.this, "Background Audio OFF (PiP mode)", "बैकग्राउंड ऑडियो बंद (PiP मोड)"),
                         Toast.LENGTH_SHORT).show();
             }
         });
@@ -340,7 +343,7 @@ public class MusicWebActivity extends Activity {
             if (topBar != null) {
                 topBar.setVisibility(View.VISIBLE);
             }
-            Toast.makeText(this, "PiP unavailable on this device", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.tr(this, "PiP unavailable on this device", "इस डिवाइस पर PiP उपलब्ध नहीं है"), Toast.LENGTH_SHORT).show();
         }
     }
 
